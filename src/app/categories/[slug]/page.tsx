@@ -232,9 +232,7 @@ async function CategoryLanding({ slug }: { slug: string }) {
   );
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
-  const { slug } = await params;
-
+export default function CategoryPage({ params }: CategoryPageProps) {
   return (
     <SiteShell>
       <div className="mx-auto max-w-[1440px] px-4 py-10 lg:px-6">
@@ -254,9 +252,14 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
             </div>
           }
         >
-          <CategoryLanding slug={slug} />
+          <CategoryRoute params={params} />
         </Suspense>
       </div>
     </SiteShell>
   );
+}
+
+async function CategoryRoute({ params }: CategoryPageProps) {
+  const { slug } = await params;
+  return <CategoryLanding slug={slug} />;
 }

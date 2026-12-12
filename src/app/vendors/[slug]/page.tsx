@@ -7,7 +7,7 @@ import { BadgeCheck, MapPin } from 'lucide-react';
 import { Badge } from '@/components/shadcn/badge';
 import { Skeleton } from '@/components/shadcn/skeleton';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { EnquiryModal } from '@/components/enquiry/EnquiryModal';
+import { EnquiryDialog } from '@/components/site/enquiry/enquiry-dialog';
 import { SiteShell } from '@/components/site/site-shell';
 import { AmenityList } from '@/components/site/profile/amenity-list';
 import { AttributeList } from '@/components/site/profile/attribute-list';
@@ -252,7 +252,7 @@ async function ListingProfile({ slug }: { slug: string }) {
               </p>
             </div>
 
-            <EnquiryModal
+            <EnquiryDialog
               listingRef={publicReference}
               hidden={identityHidden}
               eventTypeOptions={eventTypes.map((eventType) => ({
@@ -260,7 +260,7 @@ async function ListingProfile({ slug }: { slug: string }) {
                 label: eventType.name,
               }))}
               triggerLabel="Send an enquiry"
-              triggerSize="md"
+              triggerSize="lg"
               title="Send an enquiry"
             />
           </div>
@@ -353,7 +353,7 @@ async function ListingProfile({ slug }: { slug: string }) {
             footnote="Businesses typically reply within two working days."
           />
           <div className="mt-3">
-            <EnquiryModal
+            <EnquiryDialog
               listingRef={publicReference}
               hidden={identityHidden}
               eventTypeOptions={eventTypes.map((eventType) => ({
@@ -391,16 +391,24 @@ async function ListingProfile({ slug }: { slug: string }) {
   );
 }
 
-export default async function VendorProfilePage({ params }: ListingPageProps) {
-  const { slug } = await params;
-
+export default function VendorProfilePage({ params }: ListingPageProps) {
   return (
     <SiteShell>
       <div className="mx-auto max-w-[1440px] px-4 py-8 lg:px-6">
         <Suspense fallback={<ProfileSkeleton />}>
-          <ListingProfile slug={slug} />
+          <ListingProfileRoute params={params} />
         </Suspense>
       </div>
     </SiteShell>
   );
+}
+
+/**
+ * `params` is awaited inside the Suspense boundary: under `cacheComponents`,
+ * reading URL data in the page component itself makes the shell non-instant and
+ * fails the dev overlay with `instant-shell-url-data`.
+ */
+async function ListingProfileRoute({ params }: ListingPageProps) {
+  const { slug } = await params;
+  return <ListingProfile slug={slug} />;
 }

@@ -198,9 +198,7 @@ async function CityLanding({ slug }: { slug: string }) {
   );
 }
 
-export default async function CityPage({ params }: CityPageProps) {
-  const { slug } = await params;
-
+export default function CityPage({ params }: CityPageProps) {
   return (
     <SiteShell>
       <div className="mx-auto max-w-[1440px] px-4 py-10 lg:px-6">
@@ -217,9 +215,14 @@ export default async function CityPage({ params }: CityPageProps) {
             </div>
           }
         >
-          <CityLanding slug={slug} />
+          <CityRoute params={params} />
         </Suspense>
       </div>
     </SiteShell>
   );
+}
+
+async function CityRoute({ params }: CityPageProps) {
+  const { slug } = await params;
+  return <CityLanding slug={slug} />;
 }
