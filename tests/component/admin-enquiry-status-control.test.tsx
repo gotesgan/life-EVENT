@@ -14,11 +14,11 @@ import { ENQUIRY_LABELS, labelFor } from '@/components/admin/status';
  * offer *exactly* the targets `ALLOWED_TRANSITIONS` permits, so an
  * administrator can never pick a move the server will answer with `409`.
  *
- * The option list is queried with `role="option"` and `hidden: true`. Mantine
- * renders the combobox dropdown through a portal and keeps it in the DOM behind
- * a transition, so it is present but not part of the accessibility tree in
- * jsdom. Asserting on the complete set of rendered options is the strongest
- * available check: a target that is not in the DOM cannot be chosen.
+ * The option list is queried with `role="option"` and `hidden: true`. The
+ * control is a native `<select>`, so every option is in the DOM; the empty
+ * placeholder option is filtered out because it is not a transition. Asserting
+ * on the complete set of rendered options is the strongest available check: a
+ * target that is not in the DOM cannot be chosen.
  */
 
 vi.mock('next/navigation', () => ({
@@ -33,6 +33,7 @@ function renderWithProvider(ui: ReactElement) {
 function renderedOptions(): string[] {
   return screen
     .queryAllByRole('option', { hidden: true })
+    .filter((option) => (option as HTMLOptionElement).value !== '')
     .map((option) => option.textContent?.trim() ?? '');
 }
 

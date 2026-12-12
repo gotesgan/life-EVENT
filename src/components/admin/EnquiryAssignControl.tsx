@@ -2,10 +2,11 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Group, SegmentedControl, Select, Stack, Text } from '@mantine/core';
+
+import { Button } from '@/components/shadcn/button';
+import { Label } from '@/components/shadcn/label';
 import { postJson, notifyError, notifySuccess } from './api';
-import { FilterFieldLabel } from './FilterBar';
-import classes from './Enquiries.module.css';
+import { cn } from '@/lib/utils';
 
 export interface EnquiryAssignControlProps {
   enquiryId: string;
@@ -58,60 +59,80 @@ export function EnquiryAssignControl({
   }
 
   return (
-    <Stack gap="xs" className={classes.controlGroup}>
-      <div className={classes.controlHead}>
+    <div className="flex flex-col gap-3 border border-border bg-background p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         {/*
           The fact stays a sentence — E2E asserts this exact wording — and the
-          chip above it carries the same fact non-verbally, so a queue of
+          chip beside it carries the same fact non-verbally, so a queue of
           enquiries can be scanned for "Unassigned" without reading each line.
         */}
-        <Text size="xs" c="dimmed">
+        <p className="text-xs text-muted-foreground">
           {currentAssigneeName
             ? `Currently assigned to ${currentAssigneeName}.`
             : 'Currently unassigned.'}
-        </Text>
+        </p>
         <span
-          className={
+          className={cn(
+            'inline-flex items-center gap-1.5 border px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] uppercase',
             currentAssigneeName
-              ? `${classes.assignmentChip} ${classes.assignmentChipSet}`
-              : classes.assignmentChip
-          }
+              ? 'border-emerald-300 bg-emerald-50 text-emerald-800'
+              : 'border-border bg-muted text-muted-foreground',
+          )}
         >
-          <span aria-hidden className={classes.assignmentChipDot} />
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
           {currentAssigneeName ? 'Assigned' : 'Unassigned'}
         </span>
       </div>
 
-      <Select
-        label="Assign to"
-        placeholder="Unassigned"
-        data={admins}
-        value={assigneeId}
-        onChange={setAssigneeId}
-        searchable
-        clearable
-        size="xs"
-      />
-
-      <div>
-        <FilterFieldLabel>Scope</FilterFieldLabel>
-        <SegmentedControl
-          fullWidth
-          size="xs"
-          value={scope}
-          onChange={(value) => setScope(value === 'lead' ? 'lead' : 'enquiry')}
-          data={[
-            { label: 'Every provider lead', value: 'lead' },
-            { label: 'Whole enquiry', value: 'enquiry' },
-          ]}
-        />
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="assign-to" className="text-xs font-normal text-muted-foreground">
+          Assign to
+        </Label>
+        <select
+          id="assign-to"
+          value={assigneeId ?? ''}
+          onChange={(event) => setAssigneeId(event.target.value || null)}
+          className="h-9 w-full border border-input bg-background px-2 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <option value="">Unassigned</option>
+          {admins.map((admin) => (
+            <option key={admin.value} value={admin.value}>
+              {admin.label}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <Group>
-        <Button size="xs" loading={busy} onClick={() => void submit()}>
-          Save assignment
+      <div className="flex flex-col gap-1.5">
+        <p className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">Scope</p>
+        <div className="flex border border-input">
+          {[
+            { value: 'lead', label: 'Every provider lead' },
+            { value: 'enquiry', label: 'Whole enquiry' },
+          ].map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setScope(option.value === 'lead' ? 'lead' : 'enquiry')}
+              aria-pressed={scope === option.value}
+              className={cn(
+                'flex-1 px-2 py-1.5 text-xs transition-colors',
+                scope === option.value
+                  ? 'bg-foreground text-background'
+                  : 'text-muted-foreground hover:bg-muted',
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <Button size="sm" disabled={busy} onClick={() => void submit()}>
+          {busy ? 'Saving…' : 'Save assignment'}
         </Button>
-      </Group>
-    </Stack>
+      </div>
+    </div>
   );
 }

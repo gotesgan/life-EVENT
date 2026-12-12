@@ -2,11 +2,14 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Group, Select, Stack, Switch, Text, Textarea } from '@mantine/core';
+
+import { Button } from '@/components/shadcn/button';
+import { Label } from '@/components/shadcn/label';
+import { Switch } from '@/components/shadcn/switch';
+import { Textarea } from '@/components/shadcn/textarea';
 import { postJson, notifyError, notifySuccess } from './api';
 import { ALLOWED_TRANSITIONS, type EnquiryStatusValue } from '@/server/domain/enquiry-status';
 import { ENQUIRY_LABELS, labelFor } from './status';
-import classes from './Enquiries.module.css';
 
 export interface EnquiryStatusControlProps {
   enquiryId: string;
@@ -50,9 +53,9 @@ export function EnquiryStatusControl({
 
   if (allowed.length === 0) {
     return (
-      <Text size="xs" c="dimmed">
+      <p className="text-xs text-muted-foreground">
         This lead is closed — no further status changes are possible.
-      </Text>
+      </p>
     );
   }
 
@@ -81,65 +84,101 @@ export function EnquiryStatusControl({
   }
 
   return (
-    <Stack gap="sm" className={classes.controlGroup}>
-      <div className={classes.controlHead}>
-        <Text component="span" className={classes.controlTitle}>
-          Move this lead
-        </Text>
+    <div className="flex flex-col gap-3 border border-border bg-background p-4">
+      <p className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+        Move this lead
+      </p>
+
+      <div className="flex flex-col gap-1.5">
+        <Label
+          htmlFor={`status-${enquiryListingId}`}
+          className="text-xs font-normal text-muted-foreground"
+        >
+          Move {listingName} lead to
+        </Label>
+        <select
+          id={`status-${enquiryListingId}`}
+          value={target ?? ''}
+          onChange={(event) => setTarget(event.target.value || null)}
+          className="h-9 w-full border border-input bg-background px-2 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <option value="">Choose a status</option>
+          {allowed.map((status) => (
+            <option key={status} value={status}>
+              {labelFor(ENQUIRY_LABELS, status)}
+            </option>
+          ))}
+        </select>
       </div>
 
-      <Select
-        label={`Move ${listingName} lead to`}
-        placeholder="Choose a status"
-        data={allowed.map((status) => ({
-          value: status,
-          label: labelFor(ENQUIRY_LABELS, status),
-        }))}
-        value={target}
-        onChange={setTarget}
-        size="xs"
-      />
-
       {target === 'LOST' ? (
-        <Textarea
-          label="Lost reason"
-          description="Why the lead did not convert. Recorded on the lead."
-          value={lostReason}
-          onChange={(event) => setLostReason(event.currentTarget.value)}
-          minRows={2}
-          maxLength={400}
-          size="xs"
-        />
+        <div className="flex flex-col gap-1.5">
+          <Label
+            htmlFor={`lost-${enquiryListingId}`}
+            className="text-xs font-normal text-muted-foreground"
+          >
+            Lost reason
+          </Label>
+          <Textarea
+            id={`lost-${enquiryListingId}`}
+            rows={2}
+            maxLength={400}
+            value={lostReason}
+            onChange={(event) => setLostReason(event.target.value)}
+          />
+          <p className="text-xs text-muted-foreground">
+            Why the lead did not convert. Recorded on the lead.
+          </p>
+        </div>
       ) : null}
 
-      <Textarea
-        label="Note (optional)"
-        description="Added to the lead's activity history."
-        value={note}
-        onChange={(event) => setNote(event.currentTarget.value)}
-        minRows={2}
-        maxLength={1000}
-        size="xs"
-      />
+      <div className="flex flex-col gap-1.5">
+        <Label
+          htmlFor={`note-${enquiryListingId}`}
+          className="text-xs font-normal text-muted-foreground"
+        >
+          Note (optional)
+        </Label>
+        <Textarea
+          id={`note-${enquiryListingId}`}
+          rows={2}
+          maxLength={1000}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+        />
+        <p className="text-xs text-muted-foreground">Added to the lead&rsquo;s activity history.</p>
+      </div>
 
-      <Switch
-        label="Show this update to the customer"
-        description="Off keeps the status change internal to the back office."
-        checked={isCustomerVisible}
-        onChange={(event) => setIsCustomerVisible(event.currentTarget.checked)}
-        size="xs"
-      />
+      <div className="flex items-start gap-2">
+        <Switch
+          id={`visible-${enquiryListingId}`}
+          checked={isCustomerVisible}
+          onCheckedChange={setIsCustomerVisible}
+          className="mt-0.5"
+        />
+        <div>
+          <Label
+            htmlFor={`visible-${enquiryListingId}`}
+            className="cursor-pointer text-xs font-normal"
+          >
+            Show this update to the customer
+          </Label>
+          <p className="text-xs text-muted-foreground">
+            Off keeps the status change internal to the back office.
+          </p>
+        </div>
+      </div>
 
       {/*
         The action is the last thing in the group and stays disabled until a
         target is chosen, so the control never offers a submit that cannot
         succeed.
       */}
-      <Group gap="sm" justify="flex-end">
-        <Button size="xs" loading={busy} disabled={target === null} onClick={() => void submit()}>
-          Update status
+      <div className="flex justify-end">
+        <Button size="sm" disabled={target === null || busy} onClick={() => void submit()}>
+          {busy ? 'Updating…' : 'Update status'}
         </Button>
-      </Group>
-    </Stack>
+      </div>
+    </div>
   );
 }

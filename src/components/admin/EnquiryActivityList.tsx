@@ -1,9 +1,8 @@
-import { Text } from '@mantine/core';
-import { StatusBadge } from '@/components/ui';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDateTime } from '@/lib/format';
 import type { AdminEnquiryDetail } from '@/server/dto/enquiry.dto';
 import { ENQUIRY_ACTIVITY_LABELS, ENQUIRY_LABELS, labelFor } from './status';
-import classes from './Enquiries.module.css';
+import { cn } from '@/lib/utils';
 
 export interface EnquiryActivityListProps {
   activities: AdminEnquiryDetail['activities'];
@@ -20,25 +19,20 @@ export interface EnquiryActivityListProps {
  */
 export function EnquiryActivityList({ activities }: EnquiryActivityListProps) {
   if (activities.length === 0) {
-    return (
-      <Text size="sm" c="dimmed">
-        No activity recorded yet.
-      </Text>
-    );
+    return <p className="text-sm text-muted-foreground">No activity recorded yet.</p>;
   }
 
   return (
-    <ol className={classes.activityList}>
+    <ol className="flex flex-col gap-4">
       {activities.map((activity) => (
         <li
           key={activity.id}
-          className={
-            activity.isCustomerVisible
-              ? `${classes.activityItem} ${classes.activityItemCustomer}`
-              : classes.activityItem
-          }
+          className={cn(
+            'border-l-2 pl-3',
+            activity.isCustomerVisible ? 'border-emerald-500' : 'border-border',
+          )}
         >
-          <div className={classes.activityMeta}>
+          <div className="flex flex-wrap items-center gap-2">
             {/*
               The badge names the audience in words. The leading rule and the
               tone are the second and third channels, so this still reads
@@ -48,38 +42,34 @@ export function EnquiryActivityList({ activities }: EnquiryActivityListProps) {
             <StatusBadge tone={activity.isCustomerVisible ? 'success' : 'neutral'} size="sm" dot>
               {activity.isCustomerVisible ? 'Customer visible' : 'Internal only'}
             </StatusBadge>
-            <Text component="span" size="xs" fw={650}>
+            <span className="text-xs font-medium">
               {labelFor(ENQUIRY_ACTIVITY_LABELS, activity.type)}
-            </Text>
-            <Text
-              component="span"
-              size="xs"
-              className={classes.noteTimestamp}
+            </span>
+            <span
+              className="font-mono text-[10px] text-subtle"
               title={formatDateTime(activity.at) ?? undefined}
             >
               {formatDateTime(activity.at) ?? '—'}
-            </Text>
-            <Text component="span" size="xs" c="dimmed">
+            </span>
+            <span className="text-xs text-muted-foreground">
               · {activity.actorName ?? 'System'}
-            </Text>
+            </span>
             {activity.listingName ? (
-              <Text component="span" size="xs" c="dimmed" title={activity.listingName}>
+              <span className="text-xs text-muted-foreground" title={activity.listingName}>
                 · {activity.listingName}
-              </Text>
+              </span>
             ) : null}
           </div>
 
           {activity.fromStatus || activity.toStatus ? (
-            <Text size="xs" c="dimmed" mt={4}>
+            <p className="mt-1 text-xs text-muted-foreground">
               {labelFor(ENQUIRY_LABELS, activity.fromStatus)} →{' '}
               {labelFor(ENQUIRY_LABELS, activity.toStatus)}
-            </Text>
+            </p>
           ) : null}
 
           {activity.message ? (
-            <Text size="sm" className={classes.noteBody} mt={4}>
-              {activity.message}
-            </Text>
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{activity.message}</p>
           ) : null}
         </li>
       ))}

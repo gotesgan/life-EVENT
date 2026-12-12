@@ -2,7 +2,9 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Switch, Text } from '@mantine/core';
+
+import { Label } from '@/components/shadcn/label';
+import { Switch } from '@/components/shadcn/switch';
 import { postJson, notifyError, notifySuccess } from './api';
 
 export interface EnquiryDuplicateToggleProps {
@@ -51,16 +53,20 @@ export function EnquiryDuplicateToggle({
 
   return (
     <div>
-      <Switch
-        label="Flag as a possible duplicate"
-        checked={checked}
-        disabled={busy}
-        onChange={(event) => void toggle(event.currentTarget.checked)}
-        size="xs"
-      />
-      <Text size="xs" c="dimmed" mt={4}>
+      <div className="flex items-center gap-2">
+        <Switch
+          id="duplicate-flag"
+          checked={checked}
+          disabled={busy}
+          onCheckedChange={(next) => void toggle(next)}
+        />
+        <Label htmlFor="duplicate-flag" className="cursor-pointer text-xs font-normal">
+          Flag as a possible duplicate
+        </Label>
+      </div>
+      <p className="mt-1 text-xs text-muted-foreground">
         Flags this enquiry for a duplicate check. It does not change the lead status.
-      </Text>
+      </p>
     </div>
   );
 }
