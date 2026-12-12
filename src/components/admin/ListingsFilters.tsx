@@ -1,12 +1,14 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { SegmentedControl, Select, TextInput } from '@mantine/core';
-import { useDebouncedValue } from '@mantine/hooks';
-import { IconSearch } from '@tabler/icons-react';
+import { Search } from 'lucide-react';
+
+import { Input } from '@/components/shadcn/input';
+import { Label } from '@/components/shadcn/label';
 import { FilterBar, FilterField } from './FilterBar';
 import { LISTING_FILTER_KEYS } from '@/app/admin/_lib/listing-filter-keys';
 import { useUrlFilters, type UrlParams } from './use-url-filters';
+import { cn } from '@/lib/utils';
 
 export interface Option {
   value: string;
@@ -34,6 +36,49 @@ const VERIFICATION_OPTIONS: Option[] = [
   { value: 'REJECTED', label: 'Verification rejected' },
 ];
 
+const FEATURED_OPTIONS = [
+  { value: 'all', label: 'All' },
+  { value: 'true', label: 'Featured' },
+  { value: 'false', label: 'Not featured' },
+] as const;
+
+function SelectField({
+  id,
+  label,
+  placeholder,
+  value,
+  options,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string | undefined;
+  options: ReadonlyArray<Option>;
+  onChange: (value: string | undefined) => void;
+}) {
+  return (
+    <FilterField>
+      <Label htmlFor={id} className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">
+        {label}
+      </Label>
+      <select
+        id={id}
+        value={value ?? ''}
+        onChange={(event) => onChange(event.target.value || undefined)}
+        className="h-9 w-full border border-input bg-background px-2 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+      >
+        <option value="">{placeholder}</option>
+        {options.map((option) => (
+          <option key={option.value} value={option.value}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </FilterField>
+  );
+}
+
 /**
  * Listing filters, all persisted in the URL.
  *
@@ -50,22 +95,23 @@ export function ListingsFilters({
   const { setValue, navigate, isPending } = useUrlFilters(current);
 
   const [query, setQuery] = useState(current.q ?? '');
-  const [debouncedQuery] = useDebouncedValue(query, 350);
   const appliedQuery = current.q ?? '';
   const lastApplied = useRef(appliedQuery);
 
   useEffect(() => {
-    if (debouncedQuery === lastApplied.current) return;
-    if (debouncedQuery === appliedQuery) {
-      lastApplied.current = debouncedQuery;
-      return;
-    }
-    lastApplied.current = debouncedQuery;
-    setValue('q', debouncedQuery.length > 0 ? debouncedQuery : undefined);
-  }, [appliedQuery, debouncedQuery, setValue]);
+    if (query === lastApplied.current) return;
+    const timer = setTimeout(() => {
+      if (query === appliedQuery) {
+        lastApplied.current = query;
+        return;
+      }
+      lastApplied.current = query;
+      setValue('q', query.length > 0 ? query : undefined);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [appliedQuery, query, setValue]);
 
   const featured = current.isFeatured ?? 'all';
-
   const activeCount = LISTING_FILTER_KEYS.filter((key) => current[key]).length;
 
   return (
@@ -81,90 +127,85 @@ export function ListingsFilters({
       }}
     >
       <FilterField>
-        <TextInput
-          label="Search"
-          placeholder="Name, tagline or description"
-          value={query}
-          onChange={(event) => setQuery(event.currentTarget.value)}
-          maxLength={120}
-          leftSection={<IconSearch size={16} stroke={1.5} aria-hidden />}
-          size="xs"
-        />
-      </FilterField>
-
-      <FilterField>
-        <Select
-          label="Publication"
-          placeholder="Any status"
-          data={PUBLICATION_OPTIONS}
-          value={current.publicationStatus ?? null}
-          onChange={(value) => setValue('publicationStatus', value ?? undefined)}
-          clearable
-          size="xs"
-        />
-      </FilterField>
-
-      <FilterField>
-        <Select
-          label="Verification"
-          placeholder="Any status"
-          data={VERIFICATION_OPTIONS}
-          value={current.verificationStatus ?? null}
-          onChange={(value) => setValue('verificationStatus', value ?? undefined)}
-          clearable
-          size="xs"
-        />
-      </FilterField>
-
-      <FilterField>
-        <Select
-          label="Category"
-          placeholder="Any category"
-          data={categoryOptions}
-          value={current.categoryId ?? null}
-          onChange={(value) => setValue('categoryId', value ?? undefined)}
-          searchable
-          clearable
-          size="xs"
-        />
-      </FilterField>
-
-      <FilterField>
-        <Select
-          label="Location"
-          placeholder="Any location"
-          data={locationOptions}
-          value={current.locationId ?? null}
-          onChange={(value) => setValue('locationId', value ?? undefined)}
-          searchable
-          clearable
-          size="xs"
-        />
-      </FilterField>
-
-      <FilterField>
-        <div>
-          <p
-            style={{
-              margin: 0,
-              marginBottom: 4,
-              fontSize: 'var(--mantine-font-size-xs)',
-              fontWeight: 600,
-            }}
-          >
-            Featured
-          </p>
-          <SegmentedControl
-            fullWidth
-            size="xs"
-            value={featured}
-            onChange={(value) => setValue('isFeatured', value === 'all' ? undefined : value)}
-            data={[
-              { label: 'All', value: 'all' },
-              { label: 'Featured', value: 'true' },
-              { label: 'Not featured', value: 'false' },
-            ]}
+        <Label
+          htmlFor="listing-search"
+          className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase"
+        >
+          Search
+        </Label>
+        <div className="relative">
+          <Search
+            className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-subtle"
+            aria-hidden
           />
+          <Input
+            id="listing-search"
+            placeholder="Name, tagline or description"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            maxLength={120}
+            className="h-9 pl-8 text-sm"
+          />
+        </div>
+      </FilterField>
+
+      <SelectField
+        id="listing-publication"
+        label="Publication"
+        placeholder="Any status"
+        value={current.publicationStatus}
+        options={PUBLICATION_OPTIONS}
+        onChange={(value) => setValue('publicationStatus', value)}
+      />
+
+      <SelectField
+        id="listing-verification"
+        label="Verification"
+        placeholder="Any status"
+        value={current.verificationStatus}
+        options={VERIFICATION_OPTIONS}
+        onChange={(value) => setValue('verificationStatus', value)}
+      />
+
+      <SelectField
+        id="listing-category"
+        label="Category"
+        placeholder="Any category"
+        value={current.categoryId}
+        options={categoryOptions}
+        onChange={(value) => setValue('categoryId', value)}
+      />
+
+      <SelectField
+        id="listing-location"
+        label="Location"
+        placeholder="Any location"
+        value={current.locationId}
+        options={locationOptions}
+        onChange={(value) => setValue('locationId', value)}
+      />
+
+      <FilterField>
+        <p className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">Featured</p>
+        <div className="flex border border-input">
+          {FEATURED_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() =>
+                setValue('isFeatured', option.value === 'all' ? undefined : option.value)
+              }
+              aria-pressed={featured === option.value}
+              className={cn(
+                'flex-1 px-2 py-1.5 text-xs transition-colors',
+                featured === option.value
+                  ? 'bg-foreground text-background'
+                  : 'text-muted-foreground hover:bg-muted',
+              )}
+            >
+              {option.label}
+            </button>
+          ))}
         </div>
       </FilterField>
     </FilterBar>
