@@ -1,8 +1,9 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import Link from '@/components/ui/ClientLink';
-import { IconInbox } from '@tabler/icons-react';
-import { Button, EmptyState, PageHeader, TableSkeleton } from '@/components/ui';
+import { Inbox } from 'lucide-react';
+import { Button, EmptyState, PageHeader } from '@/components/ui';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { adminListEnquiries } from '@/server/services/admin-enquiry.service';
 import { adminEnquiryQuerySchema, type AdminEnquiryQuery } from '@/lib/validation/enquiry';
 import { describeError } from '../_lib/errors';
@@ -33,7 +34,15 @@ export default async function AdminEnquiriesPage({
         description="Every customer brief, with one lead per business it was sent to. Triage from here; open an enquiry to follow a single provider lead."
       />
 
-      <Suspense fallback={<TableSkeleton rows={1} columns={6} />}>
+      <Suspense
+        fallback={
+          <div className="mt-6 flex flex-col gap-2 border border-border bg-card p-4">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-8 w-full rounded-none" />
+            ))}
+          </div>
+        }
+      >
         <EnquiriesResult query={query} urlParams={urlParams} />
       </Suspense>
     </div>
@@ -76,7 +85,7 @@ async function EnquiriesResult({
 
   return (
     <>
-      <div style={{ marginTop: 'var(--mantine-spacing-lg)' }} data-tour="enquiry-filters">
+      <div className="mt-6" data-tour="enquiry-filters">
         <EnquiryFilters
           current={urlParams}
           categoryOptions={categoryOptions}
@@ -87,7 +96,7 @@ async function EnquiriesResult({
         />
       </div>
 
-      <div style={{ marginTop: 'var(--mantine-spacing-md)' }} data-tour="enquiry-inbox">
+      <div className="mt-4" data-tour="enquiry-inbox">
         <EnquiryInbox
           rows={result.data}
           params={urlParams}
@@ -102,12 +111,12 @@ async function EnquiriesResult({
               />
             ) : (
               <EmptyState
-                icon={<IconInbox size={20} stroke={1.5} />}
+                icon={<Inbox className="size-5" aria-hidden />}
                 title="No enquiries yet"
                 description="Customer enquiries land here as soon as the first one is sent from the public site."
                 primaryAction={
-                  <Button component={Link} href="/admin/listings" variant="default">
-                    Browse listings
+                  <Button asChild variant="default">
+                    <Link href="/admin/listings">Browse listings</Link>
                   </Button>
                 }
               />
