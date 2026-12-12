@@ -2,8 +2,12 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { Alert, Button, Checkbox, Select, Stack, Switch, Text } from '@mantine/core';
-import { IconAlertTriangle } from '@tabler/icons-react';
+import { AlertTriangle } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Label } from '@/components/shadcn/label';
+import { Switch } from '@/components/shadcn/switch';
 import { DataTable, type DataTableColumn } from '@/components/ui/DataTable';
 import { TablePagination } from './TablePagination';
 import { notifyError, notifySuccess, runMutation } from './api';
@@ -26,7 +30,6 @@ import {
   EnquiryStatusBadge,
   enquiryBudget,
 } from './EnquiryCells';
-import classes from './Enquiries.module.css';
 
 export interface EnquiryInboxProps {
   rows: AdminEnquiryListRow[];
@@ -228,13 +231,13 @@ export function EnquiryInbox({
     confirmAction({
       title: `Move ${count} ${noun} to ${label}?`,
       body: (
-        <Stack gap="xs">
-          <Text size="sm" lh={1.6}>
+        <div className="flex flex-col gap-2">
+          <p className="text-sm leading-relaxed">
             {applicableCount} of the {count} selected {noun} {applicableCount === 1 ? 'is' : 'are'}{' '}
             eligible for this move; any others are refused by the lead state machine.
-          </Text>
+          </p>
           <ConfirmWarning>{irreversibleConsequence(targetStatus)}</ConfirmWarning>
-        </Stack>
+        </div>
       ),
       confirmLabel: `Move to ${label}`,
       onConfirm: () => applyBulkStatus(),
@@ -248,7 +251,7 @@ export function EnquiryInbox({
         <Checkbox
           aria-label="Select every enquiry on this page"
           checked={allOnPageSelected}
-          onChange={(event) => toggleAll(event.currentTarget.checked)}
+          onCheckedChange={(checked) => toggleAll(checked === true)}
         />
       ),
       width: 48,
@@ -256,7 +259,7 @@ export function EnquiryInbox({
         <Checkbox
           aria-label={`Select enquiry ${row.referenceCode}`}
           checked={selected.has(row.id)}
-          onChange={(event) => toggleRow(row.id, event.currentTarget.checked)}
+          onCheckedChange={(checked) => toggleRow(row.id, checked === true)}
         />
       ),
     },
@@ -290,9 +293,13 @@ export function EnquiryInbox({
       width: 90,
       align: 'end',
       render: (row) => (
-        <Text size="sm" c={row.guestCount === null ? 'dimmed' : undefined}>
+        <span
+          className={
+            row.guestCount === null ? 'text-sm text-muted-foreground' : 'font-mono text-sm'
+          }
+        >
           {row.guestCount === null ? '—' : row.guestCount}
-        </Text>
+        </span>
       ),
     },
     {
@@ -300,9 +307,15 @@ export function EnquiryInbox({
       header: 'Budget',
       width: 170,
       render: (row) => (
-        <Text size="sm" c={row.budgetMin === null && row.budgetMax === null ? 'dimmed' : undefined}>
+        <span
+          className={
+            row.budgetMin === null && row.budgetMax === null
+              ? 'text-sm text-muted-foreground'
+              : 'font-mono text-sm'
+          }
+        >
           {enquiryBudget(row)}
-        </Text>
+        </span>
       ),
     },
     {
@@ -337,58 +350,69 @@ export function EnquiryInbox({
       />
 
       {selectedRows.length > 0 ? (
-        <div className={classes.bulkBar} role="group" aria-label="Bulk triage">
-          <Stack gap={4}>
-            <Text size="sm" fw={600}>
-              {selectedRows.length} selected
-            </Text>
+        <div
+          role="group"
+          aria-label="Bulk triage"
+          className="mt-3 flex flex-wrap items-end justify-between gap-4 border border-border bg-muted/40 p-4"
+        >
+          <div>
+            <p className="text-sm font-medium">{selectedRows.length} selected</p>
             {targetStatus !== null ? (
-              <Text size="xs" c="dimmed">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 {applicableCount} of {selectedRows.length} can move to{' '}
                 {labelFor(ENQUIRY_LABELS, targetStatus)}.
-              </Text>
+              </p>
             ) : (
-              <Text size="xs" c="dimmed">
+              <p className="mt-0.5 text-xs text-muted-foreground">
                 Choose a status to apply to every selected enquiry.
-              </Text>
+              </p>
             )}
-          </Stack>
+          </div>
 
-          <div className={classes.bulkControls}>
-            <Select
-              className={classes.bulkSelect}
-              label="Bulk status"
-              placeholder={bulkTargets.length === 0 ? 'No shared transition' : 'Choose a status'}
-              data={bulkTargets.map((status) => ({
-                value: status,
-                label: labelFor(ENQUIRY_LABELS, status),
-              }))}
-              value={target}
-              onChange={setTarget}
-              disabled={bulkTargets.length === 0}
-              size="xs"
-            />
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="flex flex-col gap-1">
+              <Label
+                htmlFor="bulk-status"
+                className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase"
+              >
+                Bulk status
+              </Label>
+              <select
+                id="bulk-status"
+                value={target ?? ''}
+                onChange={(event) => setTarget(event.target.value || null)}
+                disabled={bulkTargets.length === 0}
+                className="h-9 min-w-44 border border-input bg-background px-2 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-50"
+              >
+                <option value="">
+                  {bulkTargets.length === 0 ? 'No shared transition' : 'Choose a status'}
+                </option>
+                {bulkTargets.map((status) => (
+                  <option key={status} value={status}>
+                    {labelFor(ENQUIRY_LABELS, status)}
+                  </option>
+                ))}
+              </select>
+            </div>
 
-            <Switch
-              label="Show update to customer"
-              checked={shareWithCustomer}
-              onChange={(event) => setShareWithCustomer(event.currentTarget.checked)}
-              size="xs"
-            />
+            <div className="flex items-center gap-2 pb-2">
+              <Switch
+                id="bulk-share"
+                checked={shareWithCustomer}
+                onCheckedChange={setShareWithCustomer}
+              />
+              <Label htmlFor="bulk-share" className="cursor-pointer text-xs font-normal">
+                Show update to customer
+              </Label>
+            </div>
 
-            <Button
-              size="xs"
-              loading={busy}
-              disabled={targetStatus === null}
-              onClick={requestBulkStatus}
-            >
-              Update {selectedRows.length} selected
+            <Button size="sm" disabled={targetStatus === null || busy} onClick={requestBulkStatus}>
+              {busy ? 'Updating…' : `Update ${selectedRows.length} selected`}
             </Button>
 
             <Button
-              size="xs"
-              variant="subtle"
-              color="gray"
+              size="sm"
+              variant="ghost"
               onClick={() => {
                 setSelected(new Set());
                 setTarget(null);
@@ -402,21 +426,22 @@ export function EnquiryInbox({
       ) : null}
 
       {failures.length > 0 ? (
-        <Alert
-          mt="md"
-          color="red"
-          variant="light"
-          icon={<IconAlertTriangle size={18} stroke={1.5} />}
-          title={`${failures.length} ${failures.length === 1 ? 'enquiry was' : 'enquiries were'} refused`}
+        <div
+          role="alert"
+          className="mt-3 border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
         >
-          <Stack gap={4}>
+          <p className="flex items-center gap-2 font-medium">
+            <AlertTriangle className="size-4" aria-hidden />
+            {failures.length} {failures.length === 1 ? 'enquiry was' : 'enquiries were'} refused
+          </p>
+          <ul className="mt-2 flex flex-col gap-1">
             {failures.map((message) => (
-              <Text key={message} size="xs">
+              <li key={message} className="text-xs">
                 {message}
-              </Text>
+              </li>
             ))}
-          </Stack>
-        </Alert>
+          </ul>
+        </div>
       ) : null}
 
       <TablePagination
