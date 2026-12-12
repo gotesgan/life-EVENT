@@ -39,6 +39,15 @@
    switch rather than a second, competing class. */
 @custom-variant dark (&:where([data-mantine-color-scheme='dark'] *));
 
+/* Motion primitives start hidden and reveal on scroll. Print has no scroll,
+   so the final state is forced for anything that would otherwise be blank. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
 /* ==========================================================================
    Tailwind theme — the new design language
    --------------------------------------------------------------------------

@@ -38,7 +38,12 @@ const desktop = await browser.newPage({
 });
 await desktop.goto('http://localhost:3000/design', { waitUntil: 'networkidle' });
 await settle(desktop);
-await desktop.screenshot({ path: path.join(here, 'app-desktop.jpg'), fullPage: true, type: 'jpeg', quality: 82 });
+await desktop.screenshot({
+  path: path.join(here, 'app-desktop.jpg'),
+  fullPage: true,
+  type: 'jpeg',
+  quality: 82,
+});
 
 // Open the venues mega menu and capture it.
 await desktop.getByRole('button', { name: 'Venues' }).hover();
@@ -51,7 +56,12 @@ const mobile = await browser.newPage({
 });
 await mobile.goto('http://localhost:3000/design', { waitUntil: 'networkidle' });
 await settle(mobile);
-await mobile.screenshot({ path: path.join(here, 'app-mobile.jpg'), fullPage: true, type: 'jpeg', quality: 82 });
+await mobile.screenshot({
+  path: path.join(here, 'app-mobile.jpg'),
+  fullPage: true,
+  type: 'jpeg',
+  quality: 82,
+});
 
 await browser.close();
 console.log('shot app desktop, mega menu, mobile');
