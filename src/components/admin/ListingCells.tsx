@@ -1,10 +1,10 @@
-import Link from '@/components/ui/ClientLink';
-import { Text } from '@mantine/core';
+import Image from 'next/image';
+import Link from 'next/link';
+
 import type { DataTableColumn } from '@/components/ui/DataTable';
-import { AspectImage, StatusBadge } from '@/components/ui';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDateTime, formatPriceRange } from '@/lib/format';
 import { RowStack, Truncated } from './AdminTable';
-import classes from './AdminPage.module.css';
 import {
   PUBLICATION_LABELS,
   PUBLICATION_TONES,
@@ -58,15 +58,19 @@ export function VerificationBadge({ status }: { status: string }) {
 
 export function ListingCoverThumb({ row }: { row: AdminListingRow }) {
   const cover = row.media[0];
+
   return (
-    <div className={classes.thumb}>
-      <AspectImage
-        src={cover?.publicUrl ?? null}
-        alt={cover?.altText ?? row.name}
-        ratio="3/2"
-        sizes="56px"
-        seed={row.slug}
-      />
+    <div className="relative aspect-[3/2] w-14 overflow-hidden bg-muted">
+      {cover?.publicUrl ? (
+        <Image
+          src={cover.publicUrl}
+          alt={cover.altText || row.name}
+          fill
+          sizes="56px"
+          unoptimized={cover.publicUrl.endsWith('.svg')}
+          className="object-cover"
+        />
+      ) : null}
     </div>
   );
 }
@@ -79,21 +83,15 @@ export function ListingCoverThumb({ row }: { row: AdminListingRow }) {
 export function ListingNameCell({ row }: { row: AdminListingRow }) {
   return (
     <RowStack>
-      <Text
-        component={Link}
+      <Link
         href={`/admin/listings/${row.id}`}
-        size="sm"
-        fw={600}
-        c="var(--app-text)"
         title={row.name}
-        className={classes.truncate}
+        className="block max-w-[28ch] truncate text-sm font-medium underline-offset-4 hover:underline"
       >
         {row.name}
-      </Text>
+      </Link>
       <Truncated title={`/vendors/${row.slug}`}>
-        <Text component="span" size="xs" c="dimmed">
-          /{row.slug}
-        </Text>
+        <span className="text-xs text-muted-foreground">/{row.slug}</span>
       </Truncated>
     </RowStack>
   );
@@ -102,17 +100,11 @@ export function ListingNameCell({ row }: { row: AdminListingRow }) {
 /** A category or location name, or an honest em dash when there is none. */
 export function ListingReferenceCell({ name }: { name: string | null }) {
   if (!name) {
-    return (
-      <Text size="sm" c="dimmed">
-        —
-      </Text>
-    );
+    return <span className="text-sm text-muted-foreground">—</span>;
   }
   return (
     <Truncated title={name}>
-      <Text component="span" size="sm">
-        {name}
-      </Text>
+      <span className="text-sm">{name}</span>
     </Truncated>
   );
 }
@@ -124,34 +116,31 @@ export function ListingPriceCell({ row }: { row: AdminListingRow }) {
 
   return (
     <Truncated title={hasPrice ? label : 'No price published'}>
-      <Text
-        component="span"
-        size="sm"
-        c={hasPrice ? undefined : 'dimmed'}
-        className={classes.tabularValue}
+      <span
+        className={
+          hasPrice
+            ? 'font-mono text-sm tabular-nums'
+            : 'font-mono text-sm text-muted-foreground tabular-nums'
+        }
       >
         {label}
-      </Text>
+      </span>
     </Truncated>
   );
 }
 
 /** A count in a column: right-aligned, tabular, and never abbreviated. */
 export function ListingCountCell({ value }: { value: number }) {
-  return (
-    <Text size="sm" className={classes.tabularValue}>
-      {value}
-    </Text>
-  );
+  return <span className="font-mono text-sm tabular-nums">{value}</span>;
 }
 
 /** The record's last-modified time. Tabular so the column edges line up. */
 export function ListingTimestampCell({ value }: { value: Date }) {
   const formatted = formatDateTime(value);
   return (
-    <Text component="span" size="sm" className={classes.timestamp} title={formatted ?? undefined}>
+    <span className="font-mono text-xs tabular-nums" title={formatted ?? undefined}>
       {formatted ?? '—'}
-    </Text>
+    </span>
   );
 }
 
