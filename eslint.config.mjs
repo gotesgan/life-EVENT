@@ -24,6 +24,10 @@ const eslintConfig = defineConfig([
     'test-results/**',
     'coverage/**',
     '.local-storage/**',
+    // Corepack's downloaded pnpm bundle. It lives in the workspace so the
+    // sandbox can write it, and it is a megabyte-scale vendored file.
+    '.corepack/**',
+    '.pnpm-store/**',
   ]),
 ]);
 

@@ -73,3 +73,6 @@ next-env.d.ts
 
 # Scraped reference data (regenerate with `pnpm scrape:blog`)
 /data/wedmegood-blog/
+
+# Corepack cache (workspace-local so the sandbox can write it)
+/.corepack/

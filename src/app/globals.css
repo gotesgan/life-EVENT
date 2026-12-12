@@ -1,9 +1,165 @@
+/* ==========================================================================
+   Cascade layers
+   --------------------------------------------------------------------------
+   The UI is mid-migration: Mantine still styles most pages while the new
+   Tailwind + shadcn surfaces are built page by page. The order below is what
+   lets both live in one document without either side fighting the other.
+
+     theme      Tailwind's design tokens
+     base       Tailwind preflight
+     components shadcn component classes
+     legacy     the element rules further down this file (Mantine-era type)
+     utilities  Tailwind utilities — always win over `legacy`
+
+   Mantine's own stylesheet is deliberately *unlayered*: unlayered CSS beats
+   every layer, so Mantine components keep their look until they are replaced.
+   The moment a page is rebuilt in Tailwind, its utilities beat the legacy
+   element rules, which is exactly the handover we want.
+
+   `@layer` statements may precede `@import`, which is why this sits first.
+   ========================================================================== */
+@layer theme, base, components, legacy, utilities;
+
 /* Library CSS first. Mantine ships its reset and every component style; ours
    must come after so it can win the cascade at equal specificity.
    `@mantine/form` and `@mantine/modals` ship no CSS in 9.7.2. */
 @import '@mantine/core/styles.css';
 @import '@mantine/dates/styles.css';
 @import '@mantine/notifications/styles.css';
+
+/* Tailwind v4. `source(none)` turns off automatic file discovery so the
+   generated CSS only contains classes the app actually uses — the design
+   mockups under `docs/` are not part of the bundle. */
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+@source '../';
+
+/* The app's colour scheme is owned by Mantine's `data-mantine-color-scheme`
+   attribute on `<html>`, so Tailwind's `dark:` variant keys off the same
+   switch rather than a second, competing class. */
+@custom-variant dark (&:where([data-mantine-color-scheme='dark'] *));
+
+/* ==========================================================================
+   Tailwind theme — the new design language
+   --------------------------------------------------------------------------
+   Direction: editorial bones, catalogue palette. Fraunces for display, Geist
+   for interface, Geist Mono for prices and labels. White paper, near-black
+   ink, one signal orange. Sharp corners: the grid is the decoration.
+
+   Every value below is a semantic name, never a raw colour, so a page never
+   hard-codes `#FF4A1C`. The raw values live in `:root` / dark below and are
+   exposed to utilities through `@theme inline`.
+   ========================================================================== */
+@theme inline {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --radius-xs: 1px;
+  --radius-sm: 2px;
+  --radius-md: 3px;
+  --radius-lg: 4px;
+  --radius-xl: 6px;
+
+  --shadow-card: 0 1px 2px rgb(10 10 11 / 0.04), 0 8px 24px rgb(10 10 11 / 0.06);
+  --shadow-lift: 0 2px 4px rgb(10 10 11 / 0.05), 0 16px 40px rgb(10 10 11 / 0.1);
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+:root {
+  --background: #ffffff;
+  --foreground: #0a0a0b;
+  --card: #ffffff;
+  --card-foreground: #0a0a0b;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0b;
+  --primary: #0a0a0b;
+  --primary-foreground: #ffffff;
+  --secondary: #f4f4f2;
+  --secondary-foreground: #0a0a0b;
+  --muted: #f4f4f2;
+  --muted-foreground: #55554f;
+  --subtle: #6f6f68;
+  --accent: #ff4a1c;
+  /* Small orange text on white needs 4.5:1; #FF4A1C is 3.4:1. */
+  --accent-strong: #c2410c;
+  /* Ink on signal orange measures 5.8:1 — white would be 3.4:1 and fail AA. */
+  --accent-foreground: #0a0a0b;
+  --destructive: #d92d20;
+  --destructive-foreground: #ffffff;
+  --border: #e6e6e2;
+  /* Form boundaries are UI, not decoration: 3:1 against the page. */
+  --input: #8a8a82;
+  --ring: #ff4a1c;
+}
+
+[data-mantine-color-scheme='dark'] {
+  --background: #0a0a0b;
+  --foreground: #f7f7f5;
+  --card: #121214;
+  --card-foreground: #f7f7f5;
+  --popover: #121214;
+  --popover-foreground: #f7f7f5;
+  --primary: #f7f7f5;
+  --primary-foreground: #0a0a0b;
+  --secondary: #1a1a1d;
+  --secondary-foreground: #f7f7f5;
+  --muted: #1a1a1d;
+  --muted-foreground: #a1a19a;
+  --subtle: #8a8a82;
+  --accent: #ff5a2e;
+  --accent-strong: #ff8a66;
+  --accent-foreground: #0a0a0b;
+  --destructive: #f04438;
+  --destructive-foreground: #0a0a0b;
+  --border: #26262a;
+  --input: #6f6f68;
+  --ring: #ff5a2e;
+}
 
 /* ==========================================================================
    Typography tokens
@@ -216,139 +372,144 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Headings: no default margins (spacing belongs to layout primitives) and
+/* Legacy element styles. Wrapped in a layer so Tailwind utilities on the new
+   surfaces win without `!important`; Mantine's unlayered CSS still beats them
+   on the pages that have not been migrated. */
+@layer legacy {
+  /* Headings: no default margins (spacing belongs to layout primitives) and
    balanced wrapping so a two-line title never leaves one orphaned word. */
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  margin: 0;
-  color: var(--app-text);
-  text-wrap: balance;
-}
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    margin: 0;
+    color: var(--app-text);
+    text-wrap: balance;
+  }
 
-h1 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: var(--text-h1-size);
-  font-weight: var(--text-h1-weight);
-  line-height: var(--text-h1-leading);
-  letter-spacing: var(--text-h1-tracking);
-}
+  h1 {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-optical-sizing: auto;
+    font-size: var(--text-h1-size);
+    font-weight: var(--text-h1-weight);
+    line-height: var(--text-h1-leading);
+    letter-spacing: var(--text-h1-tracking);
+  }
 
-h2 {
-  font-family: var(--font-display), ui-serif, Georgia, serif;
-  font-optical-sizing: auto;
-  font-size: var(--text-h2-size);
-  font-weight: var(--text-h2-weight);
-  line-height: var(--text-h2-leading);
-  letter-spacing: var(--text-h2-tracking);
-}
+  h2 {
+    font-family: var(--font-display), ui-serif, Georgia, serif;
+    font-optical-sizing: auto;
+    font-size: var(--text-h2-size);
+    font-weight: var(--text-h2-weight);
+    line-height: var(--text-h2-leading);
+    letter-spacing: var(--text-h2-tracking);
+  }
 
-h3 {
-  font-size: var(--text-h3-size);
-  font-weight: var(--text-h3-weight);
-  line-height: var(--text-h3-leading);
-  letter-spacing: var(--text-h3-tracking);
-}
+  h3 {
+    font-size: var(--text-h3-size);
+    font-weight: var(--text-h3-weight);
+    line-height: var(--text-h3-leading);
+    letter-spacing: var(--text-h3-tracking);
+  }
 
-h4 {
-  font-size: var(--text-card-title-size);
-  font-weight: var(--text-card-title-weight);
-  line-height: var(--text-card-title-leading);
-  letter-spacing: var(--text-card-title-tracking);
-}
+  h4 {
+    font-size: var(--text-card-title-size);
+    font-weight: var(--text-card-title-weight);
+    line-height: var(--text-card-title-leading);
+    letter-spacing: var(--text-card-title-tracking);
+  }
 
-h5,
-h6 {
-  font-size: var(--text-label-size);
-  font-weight: var(--text-label-weight);
-  line-height: var(--text-label-leading);
-}
+  h5,
+  h6 {
+    font-size: var(--text-label-size);
+    font-weight: var(--text-label-weight);
+    line-height: var(--text-label-leading);
+  }
 
-p {
-  margin: 0;
-  text-wrap: pretty;
-}
+  p {
+    margin: 0;
+    text-wrap: pretty;
+  }
 
-ul,
-ol {
-  margin: 0;
-  padding-inline-start: 1.25rem;
-}
+  ul,
+  ol {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
 
-figure,
-blockquote,
-dl,
-dd {
-  margin: 0;
-}
+  figure,
+  blockquote,
+  dl,
+  dd {
+    margin: 0;
+  }
 
-hr {
-  height: 1px;
-  margin: 0;
-  border: 0;
-  background-color: var(--app-border);
-}
+  hr {
+    height: 1px;
+    margin: 0;
+    border: 0;
+    background-color: var(--app-border);
+  }
 
-/* A sticky header must not cover the element an in-page link or the skip link
+  /* A sticky header must not cover the element an in-page link or the skip link
    jumped to. Declared once here rather than as a per-page scroll-margin. */
-:target {
-  scroll-margin-block-start: calc(var(--app-header-height) + 1rem);
-}
+  :target {
+    scroll-margin-block-start: calc(var(--app-header-height) + 1rem);
+  }
 
-/* Nothing may exceed the viewport at 320px. */
-img,
-svg,
-video,
-canvas {
-  display: block;
-  max-width: 100%;
-}
+  /* Nothing may exceed the viewport at 320px. */
+  img,
+  svg,
+  video,
+  canvas {
+    display: block;
+    max-width: 100%;
+  }
 
-img,
-video {
-  height: auto;
-}
+  img,
+  video {
+    height: auto;
+  }
 
-pre,
-code,
-kbd,
-samp {
-  font-family: var(--mantine-font-family-monospace);
-  font-size: 0.875em;
-}
+  pre,
+  code,
+  kbd,
+  samp {
+    font-family: var(--mantine-font-family-monospace);
+    font-size: 0.875em;
+  }
 
-pre {
-  overflow-x: auto;
-}
+  pre {
+    overflow-x: auto;
+  }
 
-/* Form controls inherit the single type family rather than the UA default. */
-button,
-input,
-optgroup,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
+  /* Form controls inherit the single type family rather than the UA default. */
+  button,
+  input,
+  optgroup,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
 
-a {
-  color: var(--app-brand);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.15em;
-}
+  a {
+    color: var(--app-brand);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.15em;
+  }
 
-::placeholder {
-  color: var(--app-text-subtle);
-  opacity: 1;
-}
+  ::placeholder {
+    color: var(--app-text-subtle);
+    opacity: 1;
+  }
 
-::selection {
-  background-color: var(--app-brand-soft-hover);
-  color: var(--app-text);
+  ::selection {
+    background-color: var(--app-brand-soft-hover);
+    color: var(--app-text);
+  }
 }
 
 /* ==========================================================================

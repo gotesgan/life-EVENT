@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Life Events — venue-first design directions</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Inter:wght@400;500;600&family=Marcellus&family=Manrope:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        background: #111;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      .dir {
+        width: 1440px;
+        margin: 0 auto 48px;
+        overflow: hidden;
+        position: relative;
+      }
+      .label {
+        font:
+          500 11px/1 'Geist Mono',
+          monospace;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        padding: 14px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .frame {
+        width: 1440px;
+        padding: 0 64px;
+      }
+
+      /* ==================================================================
+         A — THE ESTATE
+         Editorial grandeur. Ivory paper, ink, one vermilion accent.
+         ================================================================== */
+      .dir-a {
+        background: #f6f1e7;
+        color: #17130f;
+        font-family: 'Inter', system-ui, sans-serif;
+      }
+      .dir-a .label {
+        background: #17130f;
+        color: #f6f1e7;
+      }
+      .a-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 64px;
+        border-bottom: 1px solid rgba(23, 19, 15, 0.14);
+      }
+      .a-brand {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+        font-weight: 400;
+      }
+      .a-brand span {
+        color: #b23a2a;
+      }
+      .a-nav {
+        display: flex;
+        gap: 34px;
+        font-size: 13.5px;
+        letter-spacing: 0.01em;
+      }
+      .a-nav a {
+        padding-bottom: 4px;
+        border-bottom: 1px solid transparent;
+      }
+      .a-nav a.on {
+        border-color: #b23a2a;
+      }
+      .a-actions {
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        font-size: 13.5px;
+      }
+      .a-cta {
+        background: #17130f;
+        color: #f6f1e7;
+        padding: 11px 20px;
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      .a-hero {
+        position: relative;
+        height: 560px;
+        margin: 0 64px;
+        overflow: hidden;
+      }
+      .a-hero img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: saturate(0.92) contrast(1.02);
+      }
+      .a-hero::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          rgba(20, 16, 12, 0.72) 0%,
+          rgba(20, 16, 12, 0.18) 55%,
+          transparent 78%
+        );
+      }
+      .a-hero-copy {
+        position: absolute;
+        z-index: 2;
+        left: 56px;
+        top: 96px;
+        width: 560px;
+        color: #f8f3e9;
+      }
+      .a-kicker {
+        font-size: 11px;
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: #e8c9a8;
+        margin-bottom: 22px;
+      }
+      .a-h1 {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 300;
+        font-size: 74px;
+        line-height: 0.98;
+        letter-spacing: -0.035em;
+        margin: 0 0 22px;
+      }
+      .a-h1 em {
+        font-style: italic;
+        color: #f0c9a4;
+      }
+      .a-lede {
+        font-size: 16px;
+        line-height: 1.55;
+        color: rgba(248, 243, 233, 0.82);
+        max-width: 430px;
+        margin: 0 0 34px;
+      }
+      .a-search {
+        display: flex;
+        background: #fbf7ef;
+        padding: 8px;
+        gap: 0;
+        width: 640px;
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+      }
+      .a-field {
+        flex: 1;
+        padding: 10px 16px;
+        border-right: 1px solid rgba(23, 19, 15, 0.12);
+      }
+      .a-field:last-of-type {
+        border-right: 0;
+      }
+      .a-field small {
+        display: block;
+        font-size: 9.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8a7d6c;
+        margin-bottom: 5px;
+      }
+      .a-field b {
+        font-weight: 500;
+        font-size: 13.5px;
+        color: #17130f;
+      }
+      .a-search button {
+        background: #b23a2a;
+        color: #fff;
+        border: 0;
+        padding: 0 26px;
+        font:
+          500 12px/1 'Inter',
+          sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+      .a-body {
+        padding: 56px 64px 0;
+      }
+      .a-sechead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 26px;
+      }
+      .a-sechead h2 {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 400;
+        font-size: 34px;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+      .a-sechead a {
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        border-bottom: 1px solid #17130f;
+        padding-bottom: 3px;
+      }
+      .a-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+      .a-card {
+        background: #fbf7ef;
+        border: 1px solid rgba(23, 19, 15, 0.12);
+      }
+      .a-card-img {
+        height: 250px;
+        overflow: hidden;
+        position: relative;
+      }
+      .a-card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+      .a-card:hover .a-card-img img {
+        transform: scale(1.04);
+      }
+      .a-tag {
+        position: absolute;
+        left: 14px;
+        top: 14px;
+        background: rgba(251, 247, 239, 0.94);
+        padding: 6px 10px;
+        font-size: 9.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+      .a-card-body {
+        padding: 20px 20px 22px;
+      }
+      .a-card h3 {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 400;
+        font-size: 23px;
+        letter-spacing: -0.015em;
+        margin: 0 0 6px;
+      }
+      .a-meta {
+        font-size: 12.5px;
+        color: #6f6558;
+        margin-bottom: 18px;
+      }
+      .a-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-top: 1px solid rgba(23, 19, 15, 0.12);
+        padding-top: 14px;
+      }
+      .a-price b {
+        font-family: 'Fraunces', Georgia, serif;
+        font-weight: 500;
+        font-size: 21px;
+      }
+      .a-price span {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #8a7d6c;
+      }
+      .a-foot {
+        margin-top: 44px;
+        border-top: 1px solid rgba(23, 19, 15, 0.14);
+        padding: 22px 64px 30px;
+        display: flex;
+        gap: 56px;
+        align-items: center;
+        font-size: 11.5px;
+        color: #6f6558;
+      }
+      .a-swatches {
+        display: flex;
+        gap: 8px;
+      }
+      .a-swatches i {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+      .a-type {
+        font-family: 'Fraunces', Georgia, serif;
+        font-size: 30px;
+        color: #17130f;
+      }
+
+      /* ==================================================================
+         B — MODERN HERITAGE
+         Emerald, brass, cream. Arch geometry. Indian hospitality.
+         ================================================================== */
+      .dir-b {
+        background: #f3ede1;
+        color: #0c3b2e;
+        font-family: 'Manrope', system-ui, sans-serif;
+      }
+      .dir-b .label {
+        background: #0c3b2e;
+        color: #e9dcc3;
+      }
+      .b-header {
+        background: #0c3b2e;
+        color: #f3ede1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 64px;
+      }
+      .b-brand {
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 25px;
+        letter-spacing: 0.02em;
+      }
+      .b-brand span {
+        color: #c9a25e;
+      }
+      .b-nav {
+        display: flex;
+        gap: 32px;
+        font-size: 13px;
+        color: rgba(243, 237, 225, 0.78);
+      }
+      .b-nav a.on {
+        color: #f3ede1;
+        border-bottom: 1px solid #c9a25e;
+        padding-bottom: 5px;
+      }
+      .b-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        font-size: 13px;
+      }
+      .b-cta {
+        background: #c9a25e;
+        color: #0c3b2e;
+        padding: 11px 20px;
+        font-weight: 700;
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+      .b-hero {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 56px;
+        padding: 64px 64px 0;
+        align-items: center;
+      }
+      .b-kicker {
+        font-size: 10.5px;
+        letter-spacing: 0.24em;
+        text-transform: uppercase;
+        color: #a07c3c;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .b-kicker::before {
+        content: '';
+        width: 34px;
+        height: 1px;
+        background: #c9a25e;
+      }
+      .b-h1 {
+        font-family: 'Marcellus', Georgia, serif;
+        font-weight: 400;
+        font-size: 66px;
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        margin: 0 0 20px;
+      }
+      .b-h1 em {
+        font-style: normal;
+        color: #b0603c;
+      }
+      .b-lede {
+        font-size: 15.5px;
+        line-height: 1.6;
+        color: #4a5c52;
+        max-width: 440px;
+        margin: 0 0 30px;
+      }
+      .b-search {
+        display: flex;
+        background: #fffdf8;
+        border: 1px solid rgba(12, 59, 46, 0.16);
+        padding: 7px;
+        width: 600px;
+        box-shadow: 0 18px 40px rgba(12, 59, 46, 0.1);
+      }
+      .b-field {
+        flex: 1;
+        padding: 9px 14px;
+        border-right: 1px solid rgba(12, 59, 46, 0.1);
+      }
+      .b-field:last-of-type {
+        border-right: 0;
+      }
+      .b-field small {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: #8b9a90;
+        margin-bottom: 4px;
+      }
+      .b-field b {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .b-search button {
+        background: #0c3b2e;
+        color: #f3ede1;
+        border: 0;
+        padding: 0 24px;
+        font:
+          700 11px/1 'Manrope',
+          sans-serif;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+      .b-arch {
+        position: relative;
+        height: 470px;
+        border-radius: 240px 240px 10px 10px;
+        overflow: hidden;
+        border: 1px solid rgba(201, 162, 94, 0.55);
+        padding: 10px;
+        background: #f3ede1;
+      }
+      .b-arch img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 232px 232px 4px 4px;
+      }
+      .b-arch-badge {
+        position: absolute;
+        bottom: 26px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #f3ede1;
+        border: 1px solid #c9a25e;
+        padding: 10px 18px;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      .b-body {
+        padding: 54px 64px 0;
+      }
+      .b-sechead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 24px;
+      }
+      .b-sechead h2 {
+        font-family: 'Marcellus', Georgia, serif;
+        font-weight: 400;
+        font-size: 32px;
+        margin: 0;
+      }
+      .b-sechead a {
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #a07c3c;
+      }
+      .b-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 26px;
+      }
+      .b-card {
+        background: #fffdf8;
+        border: 1px solid rgba(12, 59, 46, 0.12);
+        padding: 10px 10px 0;
+      }
+      .b-card-img {
+        height: 230px;
+        border-radius: 120px 120px 4px 4px;
+        overflow: hidden;
+      }
+      .b-card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .b-card-body {
+        padding: 18px 12px 20px;
+      }
+      .b-card h3 {
+        font-family: 'Marcellus', Georgia, serif;
+        font-weight: 400;
+        font-size: 22px;
+        margin: 0 0 5px;
+      }
+      .b-meta {
+        font-size: 12px;
+        color: #6b7d72;
+        margin-bottom: 16px;
+      }
+      .b-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-top: 1px solid rgba(12, 59, 46, 0.12);
+        padding-top: 13px;
+      }
+      .b-price b {
+        font-size: 19px;
+        font-weight: 700;
+        color: #0c3b2e;
+      }
+      .b-price span {
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: #a07c3c;
+      }
+      .b-foot {
+        margin-top: 42px;
+        background: #0c3b2e;
+        color: #e9dcc3;
+        padding: 22px 64px;
+        display: flex;
+        gap: 56px;
+        align-items: center;
+        font-size: 11.5px;
+      }
+      .b-swatches {
+        display: flex;
+        gap: 8px;
+      }
+      .b-swatches i {
+        width: 34px;
+        height: 34px;
+        display: block;
+      }
+      .b-type {
+        font-family: 'Marcellus', Georgia, serif;
+        font-size: 30px;
+        color: #f3ede1;
+      }
+
+      /* ==================================================================
+         C — THE INDEX
+         Catalogue utility. White, ink, signal orange, mono numerals.
+         ================================================================== */
+      .dir-c {
+        background: #ffffff;
+        color: #0a0a0b;
+        font-family: 'Geist', system-ui, sans-serif;
+      }
+      .dir-c .label {
+        background: #0a0a0b;
+        color: #fff;
+      }
+      .c-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 40px;
+        height: 62px;
+        border-bottom: 1px solid #e6e6e2;
+      }
+      .c-brand {
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .c-brand i {
+        width: 18px;
+        height: 18px;
+        background: #ff4a1c;
+        display: block;
+      }
+      .c-nav {
+        display: flex;
+        gap: 26px;
+        font-size: 13px;
+        color: #55554f;
+      }
+      .c-nav a.on {
+        color: #0a0a0b;
+        font-weight: 600;
+      }
+      .c-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 13px;
+      }
+      .c-cta {
+        background: #0a0a0b;
+        color: #fff;
+        padding: 9px 16px;
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      .c-hero {
+        display: grid;
+        grid-template-columns: 1fr 520px;
+        gap: 48px;
+        padding: 56px 40px 0;
+        align-items: end;
+      }
+      .c-kicker {
+        font:
+          500 10.5px/1 'Geist Mono',
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #ff4a1c;
+        margin-bottom: 18px;
+      }
+      .c-h1 {
+        font-size: 68px;
+        line-height: 0.96;
+        letter-spacing: -0.045em;
+        font-weight: 600;
+        margin: 0 0 18px;
+      }
+      .c-lede {
+        font-size: 15px;
+        line-height: 1.55;
+        color: #55554f;
+        max-width: 430px;
+        margin: 0 0 28px;
+      }
+      .c-stats {
+        display: flex;
+        gap: 34px;
+        margin-bottom: 30px;
+      }
+      .c-stat b {
+        display: block;
+        font:
+          500 26px/1 'Geist Mono',
+          monospace;
+        letter-spacing: -0.03em;
+      }
+      .c-stat span {
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a8a82;
+      }
+      .c-search {
+        display: flex;
+        border: 1px solid #0a0a0b;
+        height: 58px;
+        align-items: stretch;
+      }
+      .c-field {
+        flex: 1;
+        padding: 9px 14px;
+        border-right: 1px solid #e6e6e2;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .c-field small {
+        font:
+          500 8.5px/1 'Geist Mono',
+          monospace;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #8a8a82;
+        margin-bottom: 4px;
+      }
+      .c-field b {
+        font-size: 12.5px;
+        font-weight: 500;
+      }
+      .c-search button {
+        background: #ff4a1c;
+        color: #fff;
+        border: 0;
+        padding: 0 22px;
+        font:
+          600 12px/1 'Geist',
+          sans-serif;
+        letter-spacing: 0.02em;
+      }
+      .c-hero-media {
+        position: relative;
+        height: 420px;
+        overflow: hidden;
+      }
+      .c-hero-media img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .c-chip {
+        position: absolute;
+        left: 16px;
+        bottom: 16px;
+        background: #fff;
+        padding: 12px 14px;
+        display: flex;
+        gap: 18px;
+        align-items: center;
+      }
+      .c-chip b {
+        font:
+          500 15px/1 'Geist Mono',
+          monospace;
+      }
+      .c-chip span {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a8a82;
+      }
+      .c-body {
+        padding: 48px 40px 0;
+      }
+      .c-sechead {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .c-sechead h2 {
+        font-size: 22px;
+        letter-spacing: -0.03em;
+        margin: 0;
+        font-weight: 600;
+      }
+      .c-filters {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 22px;
+      }
+      .c-filters span {
+        border: 1px solid #e6e6e2;
+        padding: 7px 12px;
+        font-size: 11.5px;
+        color: #55554f;
+      }
+      .c-filters span.on {
+        background: #0a0a0b;
+        color: #fff;
+        border-color: #0a0a0b;
+      }
+      .c-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+      }
+      .c-card {
+        border: 1px solid #e6e6e2;
+        transition:
+          transform 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+      .c-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 24px rgba(10, 10, 11, 0.08);
+      }
+      .c-card-img {
+        height: 210px;
+        overflow: hidden;
+        position: relative;
+      }
+      .c-card-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .c-badge {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: #fff;
+        font:
+          500 9px/1 'Geist Mono',
+          monospace;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        padding: 6px 8px;
+      }
+      .c-card-body {
+        padding: 14px 14px 16px;
+      }
+      .c-card h3 {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+        margin: 0 0 4px;
+      }
+      .c-meta {
+        font:
+          400 11px/1.5 'Geist Mono',
+          monospace;
+        color: #8a8a82;
+        margin-bottom: 14px;
+      }
+      .c-price {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-top: 1px solid #e6e6e2;
+        padding-top: 12px;
+      }
+      .c-price b {
+        font:
+          500 17px/1 'Geist Mono',
+          monospace;
+        letter-spacing: -0.02em;
+      }
+      .c-price span {
+        font-size: 9.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #8a8a82;
+      }
+      .c-foot {
+        margin-top: 40px;
+        border-top: 1px solid #e6e6e2;
+        padding: 20px 40px 28px;
+        display: flex;
+        gap: 56px;
+        align-items: center;
+        font-size: 11.5px;
+        color: #8a8a82;
+      }
+      .c-swatches {
+        display: flex;
+        gap: 8px;
+      }
+      .c-swatches i {
+        width: 34px;
+        height: 34px;
+        display: block;
+        border: 1px solid #e6e6e2;
+      }
+      .c-type {
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.04em;
+        color: #0a0a0b;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ============================ A ============================ -->
+    <section class="dir dir-a" id="a">
+      <div class="label"><span>Direction A — The Estate</span><span>Editorial grandeur</span></div>
+      <header class="a-header">
+        <div class="a-brand">Life <span>Events</span></div>
+        <nav class="a-nav">
+          <a class="on" href="#">Venues</a>
+          <a href="#">Cities</a>
+          <a href="#">Vendors</a>
+          <a href="#">Plan</a>
+        </nav>
+        <div class="a-actions">
+          <a href="#">Sign in</a>
+          <a class="a-cta" href="#">List your venue</a>
+        </div>
+      </header>
+
+      <div class="a-hero">
+        <img src="../../public/media/seed/home-hero-cover.jpg" alt="" />
+        <div class="a-hero-copy">
+          <div class="a-kicker">Banquets · Destination · Lawns · Hotels</div>
+          <h1 class="a-h1">The venue is<br />the <em>wedding.</em></h1>
+          <p class="a-lede">
+            Banquet halls, destination estates and open lawns across India — with the price per
+            plate printed on the page, not hidden behind a phone call.
+          </p>
+          <div class="a-search">
+            <div class="a-field"><small>Venue type</small><b>Banquet hall</b></div>
+            <div class="a-field"><small>City</small><b>Pune</b></div>
+            <div class="a-field"><small>Guests</small><b>400</b></div>
+            <button>Search</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="a-body">
+        <div class="a-sechead">
+          <h2>Venues worth the drive</h2>
+          <a href="#">All 1,240 venues</a>
+        </div>
+        <div class="a-grid">
+          <article class="a-card">
+            <div class="a-card-img">
+              <img
+                src="../../public/media/venues/052113b3968e8d89/v-052113b3968e8d89-01.jpg"
+                alt=""
+              />
+              <span class="a-tag">Verified</span>
+            </div>
+            <div class="a-card-body">
+              <h3>The Grand Chandelier</h3>
+              <div class="a-meta">Banquet hall · Koregaon Park, Pune · 200–800 guests</div>
+              <div class="a-price"><b>₹1,450</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="a-card">
+            <div class="a-card-img">
+              <img
+                src="../../public/media/venues/279106e49a826634/v-279106e49a826634-01.jpg"
+                alt=""
+              />
+              <span class="a-tag">Destination</span>
+            </div>
+            <div class="a-card-body">
+              <h3>Aravalli Estate</h3>
+              <div class="a-meta">Destination wedding · Udaipur · 80–300 guests</div>
+              <div class="a-price"><b>₹3,200</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="a-card">
+            <div class="a-card-img">
+              <img
+                src="../../public/media/venues/655f553ba5596755/v-655f553ba5596755-01.jpg"
+                alt=""
+              />
+              <span class="a-tag">Lawn</span>
+            </div>
+            <div class="a-card-body">
+              <h3>The Lawn House</h3>
+              <div class="a-meta">
+                Lawn &amp; farmhouse · Whitefield, Bengaluru · 150–500 guests
+              </div>
+              <div class="a-price"><b>₹980</b><span>per plate</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="a-foot">
+        <div class="a-swatches">
+          <i style="background: #f6f1e7"></i><i style="background: #17130f"></i>
+          <i style="background: #b23a2a"></i><i style="background: #e8c9a8"></i>
+        </div>
+        <div class="a-type">Fraunces + Inter</div>
+        <div>Motion: 600ms ease-out fades · 1.04 image scale · staggered 60ms reveals</div>
+      </div>
+    </section>
+
+    <!-- ============================ B ============================ -->
+    <section class="dir dir-b" id="b">
+      <div class="label">
+        <span>Direction B — Modern Heritage</span><span>Emerald, brass, arch</span>
+      </div>
+      <header class="b-header">
+        <div class="b-brand">Life <span>Events</span></div>
+        <nav class="b-nav">
+          <a class="on" href="#">Venues</a>
+          <a href="#">Cities</a>
+          <a href="#">Vendors</a>
+          <a href="#">Plan</a>
+        </nav>
+        <div class="b-actions">
+          <a href="#">Sign in</a>
+          <a class="b-cta" href="#">List your venue</a>
+        </div>
+      </header>
+
+      <div class="b-hero">
+        <div>
+          <div class="b-kicker">Est. 2024 · 18 cities</div>
+          <h1 class="b-h1">Where the<br />celebration <em>lives.</em></h1>
+          <p class="b-lede">
+            From city banquet halls to hilltop estates. Real prices, real capacity, and a shortlist
+            you can actually compare.
+          </p>
+          <div class="b-search">
+            <div class="b-field"><small>Venue type</small><b>Destination</b></div>
+            <div class="b-field"><small>City</small><b>Udaipur</b></div>
+            <div class="b-field"><small>Guests</small><b>250</b></div>
+            <button>Search</button>
+          </div>
+        </div>
+        <div class="b-arch">
+          <img src="../../public/media/venues/052113b3968e8d89/v-052113b3968e8d89-01.jpg" alt="" />
+          <div class="b-arch-badge">The Grand Chandelier · Pune</div>
+        </div>
+      </div>
+
+      <div class="b-body">
+        <div class="b-sechead">
+          <h2>Handpicked venues</h2>
+          <a href="#">View all →</a>
+        </div>
+        <div class="b-grid">
+          <article class="b-card">
+            <div class="b-card-img">
+              <img
+                src="../../public/media/venues/052113b3968e8d89/v-052113b3968e8d89-01.jpg"
+                alt=""
+              />
+            </div>
+            <div class="b-card-body">
+              <h3>The Grand Chandelier</h3>
+              <div class="b-meta">Banquet hall · Pune · 200–800 guests</div>
+              <div class="b-price"><b>₹1,450</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="b-card">
+            <div class="b-card-img">
+              <img
+                src="../../public/media/venues/279106e49a826634/v-279106e49a826634-01.jpg"
+                alt=""
+              />
+            </div>
+            <div class="b-card-body">
+              <h3>Aravalli Estate</h3>
+              <div class="b-meta">Destination · Udaipur · 80–300 guests</div>
+              <div class="b-price"><b>₹3,200</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="b-card">
+            <div class="b-card-img">
+              <img
+                src="../../public/media/venues/a45ac1dae772d70b/v-a45ac1dae772d70b-01.jpg"
+                alt=""
+              />
+            </div>
+            <div class="b-card-body">
+              <h3>The Marble Foyer</h3>
+              <div class="b-meta">Hotel &amp; resort · New Delhi · 300–1,200 guests</div>
+              <div class="b-price"><b>₹2,100</b><span>per plate</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="b-foot">
+        <div class="b-swatches">
+          <i style="background: #0c3b2e"></i><i style="background: #f3ede1"></i>
+          <i style="background: #c9a25e"></i><i style="background: #b0603c"></i>
+        </div>
+        <div class="b-type">Marcellus + Manrope</div>
+        <div>Motion: spring 0.6/0.8 · arch mask reveal · 40ms stagger</div>
+      </div>
+    </section>
+
+    <!-- ============================ C ============================ -->
+    <section class="dir dir-c" id="c">
+      <div class="label"><span>Direction C — The Index</span><span>Catalogue utility</span></div>
+      <header class="c-header">
+        <div class="c-brand"><i></i>Life Events</div>
+        <nav class="c-nav">
+          <a class="on" href="#">Venues</a>
+          <a href="#">Cities</a>
+          <a href="#">Vendors</a>
+          <a href="#">Plan</a>
+        </nav>
+        <div class="c-actions">
+          <a href="#">Sign in</a>
+          <a class="c-cta" href="#">List your venue</a>
+        </div>
+      </header>
+
+      <div class="c-hero">
+        <div>
+          <div class="c-kicker">1,240 venues · 18 cities · updated weekly</div>
+          <h1 class="c-h1">Find the venue.<br />See the price.</h1>
+          <p class="c-lede">
+            Filter by venue type, capacity and budget. Every listing shows the per-plate price and
+            what it includes before you enquire.
+          </p>
+          <div class="c-stats">
+            <div class="c-stat"><b>1,240</b><span>Venues</span></div>
+            <div class="c-stat"><b>18</b><span>Cities</span></div>
+            <div class="c-stat"><b>₹980</b><span>From / plate</span></div>
+          </div>
+          <div class="c-search">
+            <div class="c-field"><small>Type</small><b>Banquet</b></div>
+            <div class="c-field"><small>City</small><b>Pune</b></div>
+            <div class="c-field"><small>Guests</small><b>400</b></div>
+            <button>Search</button>
+          </div>
+        </div>
+        <div class="c-hero-media">
+          <img src="../../public/media/venues/052113b3968e8d89/v-052113b3968e8d89-01.jpg" alt="" />
+          <div class="c-chip">
+            <b>₹1,450</b><span>per plate<br />The Grand Chandelier</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="c-body">
+        <div class="c-sechead">
+          <h2>Venues in Pune</h2>
+          <a href="#" style="font-size: 12px; color: #55554f">Sort: Recommended</a>
+        </div>
+        <div class="c-filters">
+          <span class="on">All</span><span>Banquet</span><span>Destination</span><span>Lawn</span
+          ><span>Hotel</span><span>Convention</span>
+        </div>
+        <div class="c-grid">
+          <article class="c-card">
+            <div class="c-card-img">
+              <img
+                src="../../public/media/venues/052113b3968e8d89/v-052113b3968e8d89-01.jpg"
+                alt=""
+              />
+              <span class="c-badge">Verified</span>
+            </div>
+            <div class="c-card-body">
+              <h3>The Grand Chandelier</h3>
+              <div class="c-meta">BANQUET · PUNE · 200–800</div>
+              <div class="c-price"><b>₹1,450</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="c-card">
+            <div class="c-card-img">
+              <img
+                src="../../public/media/venues/279106e49a826634/v-279106e49a826634-01.jpg"
+                alt=""
+              />
+              <span class="c-badge">Destination</span>
+            </div>
+            <div class="c-card-body">
+              <h3>Aravalli Estate</h3>
+              <div class="c-meta">DESTINATION · UDAIPUR · 80–300</div>
+              <div class="c-price"><b>₹3,200</b><span>per plate</span></div>
+            </div>
+          </article>
+          <article class="c-card">
+            <div class="c-card-img">
+              <img
+                src="../../public/media/venues/a45ac1dae772d70b/v-a45ac1dae772d70b-01.jpg"
+                alt=""
+              />
+              <span class="c-badge">Hotel</span>
+            </div>
+            <div class="c-card-body">
+              <h3>The Marble Foyer</h3>
+              <div class="c-meta">HOTEL · NEW DELHI · 300–1,200</div>
+              <div class="c-price"><b>₹2,100</b><span>per plate</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="c-foot">
+        <div class="c-swatches">
+          <i style="background: #ffffff"></i><i style="background: #0a0a0b"></i>
+          <i style="background: #ff4a1c"></i><i style="background: #f4f4f2"></i>
+        </div>
+        <div class="c-type">Geist + Geist Mono</div>
+        <div>Motion: 160ms ease-out · 2px hover lift · no entrance animation</div>
+      </div>
+    </section>
+  </body>
+</html>
