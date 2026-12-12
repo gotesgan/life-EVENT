@@ -1,9 +1,9 @@
 import Link from 'next/link';
+
 import { buildQuery, setPage, setSingleValue, type QueryParams } from '@/lib/filter-state';
 import { CUSTOMER_STATUS_LABELS } from '@/server/domain/enquiry-status';
 import type { CustomerEnquirySummary } from '@/server/dto/enquiry.dto';
-import { cx } from '@/components/ui';
-import classes from './EnquiryFilters.module.css';
+import { cn } from '@/lib/utils';
 
 type EnquiryStatusValue = CustomerEnquirySummary['status'];
 
@@ -28,12 +28,6 @@ export function isFilterableStatus(value: string | undefined): value is EnquiryS
   return FILTERABLE.some((option) => option.value === value);
 }
 
-export interface EnquiryStatusFiltersProps {
-  /** Current query state, so every change preserves the other parameters. */
-  params: QueryParams;
-  active: EnquiryStatusValue | null;
-}
-
 /**
  * Status filter chips, as links.
  *
@@ -42,15 +36,26 @@ export interface EnquiryStatusFiltersProps {
  * does on the vendor search. No client JavaScript is involved: each chip is an
  * anchor the browser can open in a new tab.
  */
-export function EnquiryStatusFilters({ params, active }: EnquiryStatusFiltersProps) {
+export function EnquiryStatusFilters({
+  params,
+  active,
+}: {
+  params: QueryParams;
+  active: EnquiryStatusValue | null;
+}) {
   return (
-    <nav className={classes.filters} aria-label="Filter enquiries by status">
-      <ul className={classes.chipList}>
+    <nav aria-label="Filter enquiries by status" className="mt-6">
+      <ul className="flex flex-wrap gap-1.5">
         <li>
           <Link
             href={`/account/enquiries${buildQuery(setSingleValue(params, 'status', undefined))}`}
-            className={cx(classes.chip, active === null && classes.chipActive)}
             aria-current={active === null ? 'page' : undefined}
+            className={cn(
+              'inline-block border px-3 py-1.5 text-xs font-medium transition-colors',
+              active === null
+                ? 'border-foreground bg-foreground text-background'
+                : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground',
+            )}
           >
             All
           </Link>
@@ -63,8 +68,13 @@ export function EnquiryStatusFilters({ params, active }: EnquiryStatusFiltersPro
                 href={`/account/enquiries${buildQuery(
                   setSingleValue(params, 'status', option.value),
                 )}`}
-                className={cx(classes.chip, isActive && classes.chipActive)}
                 aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'inline-block border px-3 py-1.5 text-xs font-medium transition-colors',
+                  isActive
+                    ? 'border-foreground bg-foreground text-background'
+                    : 'border-border text-muted-foreground hover:border-foreground/40 hover:text-foreground',
+                )}
               >
                 {option.label}
               </Link>
@@ -76,49 +86,57 @@ export function EnquiryStatusFilters({ params, active }: EnquiryStatusFiltersPro
   );
 }
 
-export interface EnquiryPaginationProps {
+/** Previous/next links built from the same query object, so filters survive. */
+export function EnquiryPagination({
+  params,
+  page,
+  totalPages,
+}: {
   params: QueryParams;
   page: number;
   totalPages: number;
-}
-
-/** Previous/next links built from the same query object, so filters survive. */
-export function EnquiryPagination({ params, page, totalPages }: EnquiryPaginationProps) {
+}) {
   if (totalPages <= 1) return null;
 
   const hasPrevious = page > 1;
   const hasNext = page < totalPages;
 
   return (
-    <nav className={classes.pagination} aria-label="Enquiry pages">
+    <nav
+      aria-label="Enquiry pages"
+      className="mt-6 flex items-center justify-between border-t border-border pt-4"
+    >
       {hasPrevious ? (
         <Link
-          className={classes.pageLink}
           href={`/account/enquiries${buildQuery(setPage(params, page - 1))}`}
           rel="prev"
+          className="text-xs font-medium underline-offset-4 hover:underline"
         >
           Previous
         </Link>
       ) : (
-        <span className={cx(classes.pageLink, classes.pageLinkDisabled)} aria-disabled="true">
+        <span className="text-xs text-subtle" aria-disabled="true">
           Previous
         </span>
       )}
 
-      <p className={classes.pageStatus} aria-live="polite">
+      <p
+        className="font-mono text-[10px] tracking-[0.1em] text-subtle uppercase"
+        aria-live="polite"
+      >
         Page {page} of {totalPages}
       </p>
 
       {hasNext ? (
         <Link
-          className={classes.pageLink}
           href={`/account/enquiries${buildQuery(setPage(params, page + 1))}`}
           rel="next"
+          className="text-xs font-medium underline-offset-4 hover:underline"
         >
           Next
         </Link>
       ) : (
-        <span className={cx(classes.pageLink, classes.pageLinkDisabled)} aria-disabled="true">
+        <span className="text-xs text-subtle" aria-disabled="true">
           Next
         </span>
       )}

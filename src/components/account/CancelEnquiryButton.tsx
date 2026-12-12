@@ -2,26 +2,32 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Button, Group, Modal, Text } from '@mantine/core';
-import { IconAlertTriangle } from '@tabler/icons-react';
-import { accountFetch, errorMessage, notifySuccess } from './api';
+import { AlertTriangle } from 'lucide-react';
 
-export interface CancelEnquiryButtonProps {
-  referenceCode: string;
-}
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/shadcn/alert-dialog';
+import { Button } from '@/components/shadcn/button';
+import { accountFetch, errorMessage } from './api';
 
 /**
  * Customer-initiated cancellation, behind a confirmation dialog.
  *
  * The dialog states the consequence rather than asking "are you sure?": every
  * business on the enquiry stops being contacted, and the action cannot be undone
- * from the account. `Modal` traps focus, closes on Escape and restores focus to
- * the trigger; all three are disabled while the request is in flight so the
- * dialog cannot be dismissed mid-write.
+ * from the account. The dialog cannot be dismissed while the request is in
+ * flight.
  */
-export function CancelEnquiryButton({ referenceCode }: CancelEnquiryButtonProps) {
+export function CancelEnquiryButton({ referenceCode }: { referenceCode: string }) {
   const router = useRouter();
-  const [opened, setOpened] = useState(false);
+  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -34,11 +40,7 @@ export function CancelEnquiryButton({ referenceCode }: CancelEnquiryButtonProps)
         method: 'POST',
         body: '{}',
       });
-      setOpened(false);
-      notifySuccess(
-        'We have stopped this enquiry. You can send a new one at any time.',
-        'Cancelled',
-      );
+      setOpen(false);
       router.refresh();
     } catch (caught) {
       setError(errorMessage(caught));
@@ -48,52 +50,50 @@ export function CancelEnquiryButton({ referenceCode }: CancelEnquiryButtonProps)
   }
 
   return (
-    <>
-      <Button variant="default" color="red" onClick={() => setOpened(true)}>
-        Cancel enquiry
-      </Button>
+    <AlertDialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!pending) setOpen(next);
+      }}
+    >
+      <AlertDialogTrigger asChild>
+        <Button
+          variant="outline"
+          className="border-destructive/40 text-destructive hover:bg-destructive/5"
+        >
+          Cancel enquiry
+        </Button>
+      </AlertDialogTrigger>
 
-      <Modal
-        opened={opened}
-        onClose={() => {
-          if (!pending) setOpened(false);
-        }}
-        title="Cancel this enquiry?"
-        centered
-        radius="lg"
-        closeOnClickOutside={!pending}
-        closeOnEscape={!pending}
-        withCloseButton={!pending}
-      >
-        <Text size="sm" lh={1.6}>
-          Every business on this enquiry stops being contacted, and any request that has not been
-          answered is withdrawn. This cannot be undone from your account — you would need to send a
-          new enquiry.
-        </Text>
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Cancel this enquiry?</AlertDialogTitle>
+          <AlertDialogDescription>
+            Every business on this enquiry stops being contacted, and any request that has not been
+            answered is withdrawn. This cannot be undone from your account — you would need to send
+            a new enquiry.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
 
-        <Group gap="xs" align="flex-start" wrap="nowrap" mt="sm">
-          <IconAlertTriangle size={18} stroke={1.5} color="var(--app-warning)" aria-hidden />
-          <Text size="sm" c="dimmed" lh={1.55}>
-            If a business is already in contact with you, reply to them directly instead —
-            cancelling here will not close that conversation.
-          </Text>
-        </Group>
+        <div className="flex items-start gap-2 border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-900">
+          <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden />
+          If a business is already in contact with you, reply to them directly instead — cancelling
+          here will not close that conversation.
+        </div>
 
         {error ? (
-          <Text size="sm" c="red" role="alert" mt="sm">
+          <p className="text-sm text-destructive" role="alert">
             {error}
-          </Text>
+          </p>
         ) : null}
 
-        <Group justify="flex-end" mt="lg">
-          <Button variant="default" onClick={() => setOpened(false)} disabled={pending}>
-            Keep enquiry
+        <AlertDialogFooter>
+          <AlertDialogCancel disabled={pending}>Keep enquiry</AlertDialogCancel>
+          <Button variant="destructive" onClick={cancel} disabled={pending}>
+            {pending ? 'Cancelling…' : 'Cancel enquiry'}
           </Button>
-          <Button color="red" onClick={cancel} loading={pending}>
-            Cancel enquiry
-          </Button>
-        </Group>
-      </Modal>
-    </>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
   );
 }
