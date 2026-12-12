@@ -20,7 +20,8 @@ await page.waitForTimeout(2500);
 await page.locator('input[type=email]').fill('admin@liveenvt.test');
 await page.locator('input[type=password]').fill('AdminPass123!');
 await page.getByRole('button', { name: 'Sign in' }).click();
-await page.waitForTimeout(4000);
+await page.waitForTimeout(5000);
+console.log('after signin', page.url());
 
 await page.goto('http://localhost:3000/admin/enquiries', { waitUntil: 'domcontentloaded' });
 await page.waitForTimeout(3000);
