@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { SiteShell } from '@/components/layout/SiteShell';
+import { SiteShell } from '@/components/site/site-shell';
 import { AuthFormSkeleton, AuthShell } from '@/app/sign-in/AuthShell';
 import { SignUpForm } from './SignUpForm';
 

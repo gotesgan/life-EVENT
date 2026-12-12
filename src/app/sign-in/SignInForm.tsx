@@ -3,59 +3,58 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, PasswordInput, TextInput } from '@mantine/core';
-import { useForm } from '@mantine/form';
-import { IconAlertCircle } from '@tabler/icons-react';
-import { safeNext, withNext } from './next-param';
-import classes from './auth.module.css';
+import { AlertCircle } from 'lucide-react';
 
-interface SignInValues {
-  email: string;
-  password: string;
-}
+import { Button } from '@/components/shadcn/button';
+import { Input } from '@/components/shadcn/input';
+import { Field, PasswordField } from './auth-field';
+import { safeNext, withNext } from './next-param';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i;
 
 /**
  * Sign-in form.
  *
- * Posts the documented Better Auth contract
- * (`POST /api/auth/sign-in/email`, `{ email, password }`) and navigates with
- * `router.push(next)` on success. There is deliberately no social login and no
- * password-reset link: neither is implemented, and a control that cannot work is
- * worse than no control.
+ * Posts the documented Better Auth contract (`POST /api/auth/sign-in/email`,
+ * `{ email, password }`) and navigates with `router.push(next)` on success.
+ * There is deliberately no social login and no password-reset link: neither is
+ * implemented, and a control that cannot work is worse than no control.
  *
  * A failed sign-in never says whether the address exists — every credential
- * failure produces the same sentence. The only server message that is surfaced
- * verbatim is a rate-limit notice, which is about the request, not the account.
+ * failure produces the same sentence. The only server message surfaced verbatim
+ * is a rate-limit notice, which is about the request, not the account.
  */
 export function SignInForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNext(searchParams.get('next'));
 
-  const [pending, setPending] = useState(false);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
 
-  const form = useForm<SignInValues>({
-    initialValues: { email: '', password: '' },
-    validateInputOnBlur: true,
-    validate: {
-      email: (value) => (EMAIL_PATTERN.test(value.trim()) ? null : 'Enter a valid email address'),
-      password: (value) => (value.length >= 8 ? null : 'Your password is at least 8 characters'),
-    },
-  });
-
-  async function signIn(values: SignInValues) {
-    setPending(true);
+  async function signIn(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setFormError(null);
+
+    const nextErrors: Record<string, string> = {};
+    if (!EMAIL_PATTERN.test(email.trim())) nextErrors.email = 'Enter a valid email address';
+    if (password.length < 8) nextErrors.password = 'Your password is at least 8 characters';
+    if (Object.keys(nextErrors).length > 0) {
+      setErrors(nextErrors);
+      return;
+    }
+    setErrors({});
+    setPending(true);
 
     let response: Response;
     try {
       response = await fetch('/api/auth/sign-in/email', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ email: values.email.trim(), password: values.password }),
+        body: JSON.stringify({ email: email.trim(), password }),
       });
     } catch {
       setFormError('We could not reach the server. Check your connection and try again.');
@@ -94,45 +93,58 @@ export function SignInForm() {
 
   return (
     <>
-      <form className={classes.form} onSubmit={form.onSubmit(signIn)} noValidate>
+      <form className="flex flex-col gap-4" onSubmit={signIn} noValidate>
         {formError ? (
-          <p className={classes.formError} role="alert">
-            <IconAlertCircle className={classes.formErrorIcon} size={18} stroke={1.5} aria-hidden />
+          <p
+            className="flex items-start gap-2 border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+            role="alert"
+          >
+            <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
             {formError}
           </p>
         ) : null}
 
-        <TextInput
+        <Field
+          id="signin-email"
           label="Email"
           description="The address you used when you sent an enquiry"
-          type="email"
-          autoComplete="email"
-          required
-          key={form.key('email')}
-          {...form.getInputProps('email')}
-        />
+          error={errors.email}
+        >
+          <Input
+            id="signin-email"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+            aria-invalid={Boolean(errors.email)}
+          />
+        </Field>
 
-        <PasswordInput
+        <PasswordField
+          id="signin-password"
           label="Password"
           autoComplete="current-password"
-          required
-          key={form.key('password')}
-          {...form.getInputProps('password')}
+          value={password}
+          onChange={setPassword}
+          error={errors.password}
         />
 
-        <Button type="submit" fullWidth loading={pending} loaderProps={{ type: 'dots' }}>
-          Sign in
+        <Button type="submit" size="lg" disabled={pending} className="w-full">
+          {pending ? 'Signing in…' : 'Sign in'}
         </Button>
       </form>
 
-      <p className={classes.switch}>
+      <p className="mt-6 text-center text-sm text-muted-foreground">
         New here?{' '}
-        <Link className={classes.switchLink} href={withNext('/sign-up', next)}>
+        <Link
+          href={withNext('/sign-up', next)}
+          className="font-medium text-foreground underline underline-offset-4"
+        >
           Create an account
         </Link>
       </p>
 
-      <p className={classes.note}>
+      <p className="mt-4 text-center text-xs leading-relaxed text-subtle">
         Password reset is not available yet. If you lose your password, contact us and we will help
         you regain access.
       </p>
