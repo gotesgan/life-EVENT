@@ -1,14 +1,13 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import Link from '@/components/ui/ClientLink';
+import Link from 'next/link';
+
 import { BrandMark } from '@/components/ui/BrandMark';
 import { getServerEnv } from '@/lib/env';
-import { Surface } from '@/components/ui/Surface';
 import { VendorOnboardingForm } from '@/components/vendor/VendorOnboardingForm';
 import { listCategories, listLocations } from '@/server/services/catalog.service';
 import { resolveVendorInvite } from '@/server/services/vendor-invite.service';
-import classes from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Vendor onboarding',
@@ -29,11 +28,13 @@ function tokenFrom(params: { t?: string | string[] }): string | null {
  */
 function Message({ title, body }: { title: string; body: string }) {
   return (
-    <Surface tone="raised" padding="lg" className={classes.message}>
-      <p className={classes.messageEyebrow}>Vendor onboarding</p>
-      <h1 className={classes.messageTitle}>{title}</h1>
-      <p className={classes.messageBody}>{body}</p>
-    </Surface>
+    <div className="mx-auto max-w-lg border border-border bg-card p-8">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
+        Vendor onboarding
+      </p>
+      <h1 className="mt-3 font-serif text-3xl leading-tight tracking-[-0.03em]">{title}</h1>
+      <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{body}</p>
+    </div>
   );
 }
 
@@ -126,22 +127,28 @@ async function InviteContent({ searchParams }: { searchParams: SearchParams }) {
   });
 
   return (
-    <div className={classes.layout}>
-      <aside className={classes.intro} aria-label="About this form">
-        <p className={classes.eyebrow}>Vendor onboarding</p>
-        <h1 className={classes.title}>Add the details of your business</h1>
-        <p className={classes.lede}>
+    <div className="grid gap-8 lg:grid-cols-[1fr_1.15fr]">
+      <aside aria-label="About this form">
+        <p className="font-mono text-[10px] tracking-[0.16em] text-accent-strong uppercase">
+          Vendor onboarding
+        </p>
+        <h1 className="mt-3 font-serif text-[clamp(2rem,3.5vw,3rem)] leading-[1.03] tracking-[-0.03em]">
+          Add the details of your business
+        </h1>
+        <p className="mt-4 max-w-[52ch] text-sm leading-relaxed text-muted-foreground">
           This is what appears on your public listing. The team reviews it before publishing, so
           check the prices and description carefully. Nothing is published without your approval of
           these details.
         </p>
 
-        <div className={classes.checklistBlock}>
-          <h2 className={classes.blockTitle}>What you will need</h2>
-          <ul className={classes.checklist}>
+        <div className="mt-8 border-t border-border pt-5">
+          <h2 className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+            What you will need
+          </h2>
+          <ul className="mt-3 flex flex-col gap-2">
             {CHECKLIST.map((item) => (
-              <li key={item} className={classes.checklistItem}>
-                <span className={classes.checkmark} aria-hidden>
+              <li key={item} className="flex items-start gap-2 text-sm text-muted-foreground">
+                <span aria-hidden className="mt-0.5 text-accent-strong">
                   ✓
                 </span>
                 {item}
@@ -150,75 +157,90 @@ async function InviteContent({ searchParams }: { searchParams: SearchParams }) {
           </ul>
         </div>
 
-        <ol className={classes.steps} aria-label="What happens next">
+        <ol
+          aria-label="What happens next"
+          className="mt-6 flex flex-col gap-3 border-t border-border pt-5"
+        >
           {NEXT_STEPS.map((item) => (
-            <li key={item.step} className={classes.step}>
-              <span className={classes.stepNumber} aria-hidden>
+            <li key={item.step} className="flex items-start gap-3">
+              <span aria-hidden className="font-mono text-[10px] text-accent-strong">
                 {item.step}
               </span>
-              <span className={classes.stepBody}>
-                <span className={classes.stepLabel}>{item.label}</span>
-                <span className={classes.stepNote}>{item.note}</span>
+              <span className="flex flex-col">
+                <span className="text-sm font-medium">{item.label}</span>
+                <span className="text-xs text-muted-foreground">{item.note}</span>
               </span>
             </li>
           ))}
         </ol>
 
-        <p className={classes.expiry}>
+        <p className="mt-6 text-xs leading-relaxed text-subtle">
           This private link is single-use and expires on {expiry}. Only the team and you can open
           it.
         </p>
       </aside>
 
-      <Surface tone="raised" padding="lg" elevated className={classes.formCard}>
-        <div className={classes.formHead}>
+      <section className="border border-border bg-card p-6 shadow-card">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <p className={classes.formEyebrow}>Private intake</p>
-            <h2 className={classes.formTitle}>Listing details</h2>
+            <p className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+              Private intake
+            </p>
+            <h2 className="mt-1 font-serif text-2xl tracking-[-0.02em]">Listing details</h2>
           </div>
-          <span className={classes.draftBadge}>Draft</span>
+          <span className="border border-border px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-subtle uppercase">
+            Draft
+          </span>
         </div>
-        <p className={classes.formNote}>
+        <p className="mt-2 text-sm text-muted-foreground">
           Everything here can be changed after the team reviews it. Nothing is sent to customers
           yet.
         </p>
 
-        <VendorOnboardingForm
-          token={token}
-          maxUploadBytes={getServerEnv().MEDIA_MAX_UPLOAD_BYTES}
-          vendorTypes={vendorTypes}
-          cities={cities.map((city) => ({ value: city.slug, label: city.name }))}
-          defaults={{
-            businessName: invite.businessName,
-            contactEmail: invite.email,
-          }}
-        />
-      </Surface>
+        <div className="mt-6">
+          <VendorOnboardingForm
+            token={token}
+            maxUploadBytes={getServerEnv().MEDIA_MAX_UPLOAD_BYTES}
+            vendorTypes={vendorTypes}
+            cities={cities.map((city) => ({ value: city.slug, label: city.name }))}
+            defaults={{
+              businessName: invite.businessName,
+              contactEmail: invite.email,
+            }}
+          />
+        </div>
+      </section>
     </div>
   );
 }
 
 export default function VendorOnboardPage({ searchParams }: { searchParams: SearchParams }) {
   return (
-    <div className={classes.app}>
+    <div className="min-h-dvh bg-background text-foreground">
       {/*
         A minimal app header: brand + what this surface is. No public navigation,
         no utility strip, and deliberately no footer — this flow ends with the
         vendor's own success card, not the marketplace's chrome.
       */}
-      <header className={classes.topbar}>
-        <div className={classes.topbarInner}>
-          <Link href="/" className={classes.brand} aria-label="Life Events — home">
+      <header className="border-b border-border">
+        <div className="mx-auto flex h-14 max-w-[1200px] items-center gap-3 px-4 lg:px-6">
+          <Link href="/" aria-label="Life Events — home">
             <BrandMark size="sm" />
           </Link>
-          <span className={classes.topbarDivider} aria-hidden />
-          <span className={classes.topbarLabel}>Vendor onboarding</span>
-          <span className={classes.privateTag}>Private link</span>
+          <span aria-hidden className="text-subtle">
+            /
+          </span>
+          <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+            Vendor onboarding
+          </span>
+          <span className="ml-auto border border-border px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-subtle uppercase">
+            Private link
+          </span>
         </div>
       </header>
 
-      <main className={classes.main}>
-        <Suspense fallback={<div className={classes.loading} aria-hidden />}>
+      <main className="mx-auto max-w-[1200px] px-4 py-10 lg:px-6">
+        <Suspense fallback={<div className="h-96 animate-pulse bg-muted" aria-hidden />}>
           <InviteContent searchParams={searchParams} />
         </Suspense>
       </main>
