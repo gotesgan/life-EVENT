@@ -39,6 +39,8 @@ export interface VenueType {
   description: string;
   /** The capacity band shown as a mono label in the pane. */
   capacity: string;
+  /** The category slug the directory filter expects. */
+  categorySlug: string;
   /** City cuts of this venue type. */
   cities: readonly NavLink[];
 }
@@ -84,6 +86,7 @@ export const VENUE_TYPES: readonly VenueType[] = [
     href: '/categories/banquet-halls',
     description: 'Indoor, air-conditioned halls with in-house catering.',
     capacity: '120–800 guests',
+    categorySlug: 'banquet-halls',
     cities: cityCuts('banquet-halls'),
   },
   {
@@ -92,6 +95,7 @@ export const VENUE_TYPES: readonly VenueType[] = [
     href: '/destinations',
     description: 'Palaces, estates and resorts for a wedding weekend.',
     capacity: '80–400 guests',
+    categorySlug: 'venues',
     cities: DESTINATION_CITIES.map((city) => ({
       href: `/vendors?category=venues&location=${city.slug}`,
       label: city.label,
@@ -103,6 +107,7 @@ export const VENUE_TYPES: readonly VenueType[] = [
     href: '/categories/lawns-and-farmhouses',
     description: 'Open-air lawns and farmhouse venues.',
     capacity: '150–1,000 guests',
+    categorySlug: 'lawns-and-farmhouses',
     cities: cityCuts('lawns-and-farmhouses'),
   },
   {
@@ -111,6 +116,7 @@ export const VENUE_TYPES: readonly VenueType[] = [
     href: '/categories/hotels-and-resorts',
     description: 'Hotels and resorts with rooms for outstation guests.',
     capacity: '100–1,200 guests',
+    categorySlug: 'hotels-and-resorts',
     cities: cityCuts('hotels-and-resorts'),
   },
   {
@@ -119,6 +125,7 @@ export const VENUE_TYPES: readonly VenueType[] = [
     href: '/categories/corporate-venues',
     description: 'Conference centres and business hotels with AV on site.',
     capacity: '200–2,000 guests',
+    categorySlug: 'corporate-venues',
     cities: cityCuts('corporate-venues'),
   },
 ];

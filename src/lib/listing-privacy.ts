@@ -336,7 +336,10 @@ export function publicListingCard(card: ListingCard, revealed: ReadonlySet<strin
   return {
     ...card,
     slug: listingRef(card.id),
-    name: maskedListingName(card),
+    // Prefer the venue type for the stand-in: a business hotel that is also a
+    // corporate venue should read as "Hotel and resort in …", not "Corporate
+    // venue in …", on a venues-first surface.
+    name: maskedListingName({ ...card, category: card.venueType ?? card.category }),
     tagline: scrubBusinessName(card.tagline, card.name),
     isNameHidden: true,
   };
