@@ -63,7 +63,7 @@ export function SiteHeader() {
         </Suspense>
 
         <div className="ml-auto flex items-center gap-1">
-          <Button asChild variant="ghost" size="icon" aria-label="Search venues">
+          <Button asChild variant="ghost" size="icon" aria-label="Search the directory">
             <Link href="/vendors">
               <Search className="size-4" />
             </Link>

@@ -76,3 +76,6 @@ next-env.d.ts
 
 # Corepack cache (workspace-local so the sandbox can write it)
 /.corepack/
+
+# Playwright browsers installed into the workspace (sandbox-writable)
+/.playwright-browsers/
