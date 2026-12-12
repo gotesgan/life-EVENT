@@ -49,7 +49,9 @@ export function SiteHeader() {
       </div>
 
       <div className="mx-auto flex h-16 max-w-[1440px] items-center gap-3 px-4 lg:h-[72px] lg:gap-6 lg:px-6">
-        <MobileNav />
+        <Suspense fallback={<div className="size-10 lg:hidden" aria-hidden />}>
+          <MobileNav />
+        </Suspense>
 
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="Life Events — home">
           <span className="size-2.5 bg-accent" aria-hidden />
