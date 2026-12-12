@@ -1,9 +1,10 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import { IconFilter, IconX } from '@tabler/icons-react';
-import { Button, Group, Loader, Text } from '@mantine/core';
-import classes from './FilterBar.module.css';
+import { Filter, Loader2, X } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { cn } from '@/lib/utils';
 
 export interface FilterBarProps {
   children: ReactNode;
@@ -34,44 +35,38 @@ export function FilterBar({
   label = 'Filters',
 }: FilterBarProps) {
   return (
-    <section className={classes.root} aria-label={label}>
-      <div className={classes.head}>
-        <Group gap="xs" wrap="nowrap">
-          <IconFilter size={16} stroke={1.5} aria-hidden />
-          <Text size="xs" fw={600} className={classes.heading}>
+    <section aria-label={label} className="mt-4 border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-2.5">
+        <div className="flex items-center gap-2">
+          <Filter className="size-3.5 text-muted-foreground" aria-hidden />
+          <span className="font-mono text-[10px] tracking-[0.12em] text-foreground uppercase">
             {label}
-          </Text>
+          </span>
           {activeCount > 0 ? (
-            <Text size="xs" c="dimmed">
-              {activeCount} applied
-            </Text>
+            <span className="text-xs text-muted-foreground">{activeCount} applied</span>
           ) : null}
           {pending ? (
-            <Loader size={14} aria-label="Updating results" className={classes.loader} />
+            <Loader2
+              className="size-3.5 animate-spin text-muted-foreground"
+              aria-label="Updating results"
+            />
           ) : null}
-        </Group>
+        </div>
 
-        <Group gap="sm" wrap="nowrap">
+        <div className="flex items-center gap-3">
           {summary ? (
-            <Text size="xs" c="dimmed" visibleFrom="md">
-              {summary}
-            </Text>
+            <span className="hidden text-xs text-muted-foreground md:inline">{summary}</span>
           ) : null}
           {onClear && activeCount > 0 ? (
-            <Button
-              size="compact-xs"
-              variant="subtle"
-              color="gray"
-              leftSection={<IconX size={14} stroke={1.5} />}
-              onClick={onClear}
-            >
+            <Button variant="ghost" size="sm" onClick={onClear}>
+              <X className="size-3.5" aria-hidden />
               Clear
             </Button>
           ) : null}
-        </Group>
+        </div>
       </div>
 
-      <div className={classes.grid}>{children}</div>
+      <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">{children}</div>
     </section>
   );
 }
@@ -80,23 +75,23 @@ export interface FilterFieldProps {
   children: ReactNode;
   /** Optional second row content, e.g. a date pair inside one field slot. */
   hint?: ReactNode;
+  className?: string;
 }
 
-export function FilterField({ children, hint }: FilterFieldProps) {
+export function FilterField({ children, hint, className }: FilterFieldProps) {
   return (
-    <div className={classes.field}>
+    <div className={cn('flex flex-col gap-1', className)}>
       {children}
-      {hint ? <div className={classes.hint}>{hint}</div> : null}
+      {hint ? <div className="text-[11px] text-muted-foreground">{hint}</div> : null}
     </div>
   );
 }
 
 /**
- * Visible label for a control that has no `label` prop (a `SegmentedControl`, a
+ * Visible label for a control that has no `label` prop (a segmented control, a
  * group of checkboxes). It exists so those controls are named by a real page
- * element and match the Mantine input labels beside them, instead of every
- * filter component hand-styling its own caption.
+ * element and match the input labels beside them.
  */
 export function FilterFieldLabel({ children }: { children: ReactNode }) {
-  return <p className={classes.fieldLabel}>{children}</p>;
+  return <p className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">{children}</p>;
 }

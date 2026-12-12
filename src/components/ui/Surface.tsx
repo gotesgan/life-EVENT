@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Paper } from '@mantine/core';
-import { cx } from './cx';
-import classes from './Surface.module.css';
+
+import { cn } from '@/lib/utils';
 
 /**
  * The HTML elements a `Surface` may render as.
@@ -36,7 +35,7 @@ export interface SurfaceProps {
   padding?: SurfacePadding;
   radius?: SurfaceRadius;
   bordered?: boolean;
-  /** Applies `--app-shadow-card`. Shadow is for *raised* content only. */
+  /** Applies the card shadow. Shadow is for *raised* content only. */
   elevated?: boolean;
   /** Polymorphic element, e.g. `'article'`, `'aside'`, `'section'`. */
   as?: SurfaceElement;
@@ -50,14 +49,37 @@ export interface SurfaceProps {
   'data-tour'?: string;
 }
 
+const TONE: Record<SurfaceTone, string> = {
+  base: 'bg-background text-foreground',
+  raised: 'bg-card text-card-foreground',
+  muted: 'bg-muted text-foreground',
+  sunken: 'bg-muted/60 text-foreground',
+  brand: 'bg-foreground text-background',
+  accent: 'bg-accent/10 text-foreground',
+  success: 'bg-emerald-50 text-emerald-950',
+  warning: 'bg-amber-50 text-amber-950',
+  danger: 'bg-destructive/10 text-foreground',
+};
+
+const PADDING: Record<SurfacePadding, string> = {
+  none: '',
+  sm: 'p-3',
+  md: 'p-5',
+  lg: 'p-8',
+};
+
+const RADIUS: Record<SurfaceRadius, string> = {
+  control: 'rounded-sm',
+  card: 'rounded-none',
+};
+
 /**
- * The panel primitive. Pages compose this instead of restyling `Card`/`Paper`
- * by hand, which is what keeps border colour, radius and elevation consistent.
+ * The panel primitive. Pages compose this instead of restyling a card by hand,
+ * which is what keeps border colour, radius and elevation consistent.
  *
- * `Paper` is used with `unstyled` so the DOM, `component` polymorphism and ref
- * handling stay Mantine's while every visual decision comes from app tokens —
- * including the background, which must **not** be Mantine's
- * `--mantine-color-body` (that is the page canvas, one step *below* a panel).
+ * The new design language is sharp: a card is a rectangle with a hairline, not
+ * a floating rounded tile. `radius="card"` therefore resolves to no radius;
+ * `control` keeps the 2px control radius.
  */
 export function Surface({
   children,
@@ -71,23 +93,22 @@ export function Surface({
   id,
   'data-tour': dataTour,
 }: SurfaceProps) {
+  const Comp = as ?? 'div';
+
   return (
-    <Paper
-      unstyled
-      component={as}
+    <Comp
       id={id}
       data-tour={dataTour}
-      className={cx(
-        classes.root,
-        classes[`tone-${tone}`],
-        classes[`pad-${padding}`],
-        classes[`shape-${radius}`],
-        bordered && classes.bordered,
-        elevated && classes.elevated,
+      className={cn(
+        TONE[tone],
+        PADDING[padding],
+        RADIUS[radius],
+        bordered && 'border border-border',
+        elevated && 'shadow-card',
         className,
       )}
     >
       {children}
-    </Paper>
+    </Comp>
   );
 }

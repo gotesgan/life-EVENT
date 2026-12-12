@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
-import { Text } from '@mantine/core';
-import { cx } from '@/components/ui';
-import classes from './StatTile.module.css';
+
+import { cn } from '@/lib/utils';
 
 export type StatTone = 'default' | 'brand' | 'success' | 'warning' | 'danger';
 
@@ -16,6 +15,14 @@ export interface StatTileProps {
   tone?: StatTone;
 }
 
+const TONE: Record<StatTone, string> = {
+  default: 'text-foreground',
+  brand: 'text-accent-strong',
+  success: 'text-emerald-700',
+  warning: 'text-amber-700',
+  danger: 'text-destructive',
+};
+
 /**
  * One operational number.
  *
@@ -23,36 +30,25 @@ export interface StatTileProps {
  * a trend from a value that has no history would be inventing data. When a
  * metric is zero this prints "0" — an honest zero beats a hidden row.
  *
- * No decorative fill either. The value is the largest type on the page precisely
- * because a metric is the one place a larger step is justified; a gradient
- * behind it would add chroma without adding meaning, and the palette's colour
- * budget belongs to actions and statuses.
- *
- * The label sits *above* the number so a column of tiles scans as a column of
- * labels first, then values — the same order as a table header, which is what
- * the reader is already trained on by the tables below it.
+ * The label sits above the number so a column of tiles scans as a column of
+ * labels first, then values — the same order as a table header.
  */
 export function StatTile({ label, value, unit, hint, tone = 'default' }: StatTileProps) {
   return (
-    <div className={classes.root}>
-      <Text component="p" className={classes.label}>
-        {label}
-      </Text>
-      <p className={classes.valueRow}>
-        <Text component="span" className={cx(classes.value, classes[tone])}>
+    <div className="border border-border bg-card p-5">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">{label}</p>
+      <p className="mt-2 flex items-baseline gap-1.5">
+        <span
+          className={cn(
+            'font-mono text-3xl leading-none font-medium tracking-[-0.03em]',
+            TONE[tone],
+          )}
+        >
           {value}
-        </Text>
-        {unit ? (
-          <Text component="span" className={classes.unit}>
-            {unit}
-          </Text>
-        ) : null}
+        </span>
+        {unit ? <span className="font-mono text-xs text-muted-foreground">{unit}</span> : null}
       </p>
-      {hint ? (
-        <Text component="p" className={classes.hint}>
-          {hint}
-        </Text>
-      ) : null}
+      {hint ? <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{hint}</p> : null}
     </div>
   );
 }
