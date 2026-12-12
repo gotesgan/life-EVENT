@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { FileInput, Progress, Switch, Text, TextInput } from '@mantine/core';
-import { IconPhotoPlus } from '@tabler/icons-react';
-import { Button } from '@/components/ui';
-import classes from './VendorOnboardingForm.module.css';
+import { ImagePlus } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { Input } from '@/components/shadcn/input';
+import { Label } from '@/components/shadcn/label';
+import { Progress } from '@/components/shadcn/progress';
+import { Switch } from '@/components/shadcn/switch';
 
 const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif'];
 
@@ -148,59 +151,91 @@ export function VendorOnboardingImageUpload({
   }
 
   return (
-    <div className={classes.imageUploader}>
-      <Text size="sm" fw={600}>
-        Add menu or business images
-      </Text>
-      <Text size="xs" c="dimmed">
-        Choose image files from your device. Menu photos, food, venue and portfolio images are
-        welcome. Up to ten images; you can skip this.
-      </Text>
-      <FileInput
-        label="Image files"
-        placeholder="Choose images"
-        accept={IMAGE_TYPES.join(',')}
-        multiple
-        value={files}
-        onChange={(value) => setFiles(value ?? [])}
-        leftSection={<IconPhotoPlus size={16} stroke={1.5} />}
-        disabled={busy || images.length >= 10}
-      />
-      <TextInput
-        label="Image description"
-        description="Used by screen readers to describe your images."
-        placeholder="e.g. Vegetarian wedding menu"
-        value={altText}
-        onChange={(event) => setAltText(event.currentTarget.value)}
-        maxLength={160}
-        disabled={busy}
-      />
-      <Switch
-        label="These are menu images"
-        checked={isMenu}
-        onChange={(event) => setIsMenu(event.currentTarget.checked)}
-        disabled={busy}
-      />
+    <div className="flex flex-col gap-3 border border-border bg-muted/30 p-4">
+      <div>
+        <p className="text-sm font-medium">Add menu or business images</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+          Choose image files from your device. Menu photos, food, venue and portfolio images are
+          welcome. Up to ten images; you can skip this.
+        </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="onboard-images">Image files</Label>
+        <label
+          htmlFor="onboard-images"
+          className="flex h-10 cursor-pointer items-center gap-2 border border-input bg-background px-3 text-sm text-muted-foreground transition-colors hover:bg-muted"
+        >
+          <ImagePlus className="size-4" aria-hidden />
+          {files.length > 0
+            ? `${files.length} file${files.length === 1 ? '' : 's'} selected`
+            : 'Choose images'}
+        </label>
+        <input
+          id="onboard-images"
+          type="file"
+          accept={IMAGE_TYPES.join(',')}
+          multiple
+          disabled={busy || images.length >= 10}
+          onChange={(event) => setFiles(Array.from(event.target.files ?? []))}
+          className="sr-only"
+        />
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="onboard-alt">Image description</Label>
+        <Input
+          id="onboard-alt"
+          placeholder="e.g. Vegetarian wedding menu"
+          maxLength={160}
+          value={altText}
+          onChange={(event) => setAltText(event.target.value)}
+          disabled={busy}
+        />
+        <p className="text-xs text-muted-foreground">
+          Used by screen readers to describe your images.
+        </p>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Switch id="onboard-is-menu" checked={isMenu} onCheckedChange={setIsMenu} disabled={busy} />
+        <Label htmlFor="onboard-is-menu" className="cursor-pointer font-normal">
+          These are menu images
+        </Label>
+      </div>
+
       {busy ? <Progress value={progress} aria-label="Image upload progress" /> : null}
+
       {error ? (
-        <p className={classes.formError} role="alert">
+        <p className="text-xs text-destructive" role="alert">
           {error}
         </p>
       ) : null}
+
       <Button
         type="button"
         variant="secondary"
         onClick={() => void upload()}
         disabled={busy || files.length === 0}
+        className="self-start"
       >
         {busy ? 'Uploading images…' : 'Upload selected images'}
       </Button>
+
       {images.length ? (
-        <ul className={classes.imageList} aria-label="Uploaded images">
+        <ul className="flex flex-col gap-1.5" aria-label="Uploaded images">
           {images.map((image) => (
-            <li key={image.id}>
-              <span>{image.name}</span>
-              <button type="button" onClick={() => void removeImage(image.id)} disabled={busy}>
+            <li
+              key={image.id}
+              className="flex items-center justify-between gap-3 border border-border bg-background px-3 py-2 text-xs"
+            >
+              <span className="truncate">{image.name}</span>
+              <button
+                type="button"
+                onClick={() => void removeImage(image.id)}
+                disabled={busy}
+                className="shrink-0 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+              >
                 Remove
               </button>
             </li>
