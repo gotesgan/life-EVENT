@@ -86,7 +86,7 @@ export function DataTable<Row>({
   return (
     <div className={cn('w-full overflow-x-auto border border-border bg-card', className)}>
       <table
-        className="w-full border-collapse text-sm"
+        className="w-full table-fixed border-collapse text-sm"
         style={{
           minWidth:
             typeof computedMinWidth === 'number' ? `${computedMinWidth}px` : computedMinWidth,
