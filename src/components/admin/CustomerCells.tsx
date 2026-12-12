@@ -1,11 +1,11 @@
 'use client';
 
-import { ActionIcon, CopyButton, Group, Text, Tooltip } from '@mantine/core';
-import { IconCheck, IconCopy } from '@tabler/icons-react';
-import { StatusBadge } from '@/components/ui';
+import { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDateTime, maskEmail } from '@/lib/format';
 import { CUSTOMER_TONES, ROLE_TONES, USER_STATUS_LABELS, labelFor } from './status';
-import classes from './AdminPage.module.css';
 
 /**
  * The moderation row shape.
@@ -44,50 +44,48 @@ export function CustomerRoleBadge({ role }: { role: string }) {
 /**
  * The account cell.
  *
- * The list masks the address — `docs/security.md` states admin list
- * projections mask by default, and this screen lists the entire customer base,
- * so the raw value is not printed. The full address is still one action away
- * for the administrator who needs to contact the account: hover shows it and
- * the copy control puts it on the clipboard.
+ * The list masks the address — `docs/security.md` states admin list projections
+ * mask by default, and this screen lists the entire customer base, so the raw
+ * value is not printed. The full address is still one action away for the
+ * administrator who needs to contact the account: hover shows it and the copy
+ * control puts it on the clipboard.
  */
 export function CustomerNameCell({ row }: { row: AdminCustomerRow }) {
+  const [copied, setCopied] = useState(false);
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(row.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard access can be denied; the title attribute still exposes the
+      // full address, so nothing is lost.
+    }
+  }
+
   return (
-    <div className={classes.cellStack}>
-      <Text size="sm" fw={550} title={row.name} className={classes.truncate}>
+    <div className="flex flex-col gap-0.5">
+      <span className="block max-w-[24ch] truncate text-sm font-medium" title={row.name}>
         {row.name}
-      </Text>
-      <Group gap={4} wrap="nowrap" mt={2}>
-        <Tooltip label={row.email} withArrow openDelay={200}>
-          <Text
-            component="span"
-            size="xs"
-            c="dimmed"
-            title={row.email}
-            className={classes.truncate}
-          >
-            {maskEmail(row.email)}
-          </Text>
-        </Tooltip>
-        <CopyButton value={row.email} timeout={2000}>
-          {({ copied, copy }) => (
-            <Tooltip label={copied ? 'Copied' : 'Copy full email'} withArrow>
-              <ActionIcon
-                variant="subtle"
-                color="gray"
-                size="sm"
-                aria-label={`Copy the full email address for ${row.name}`}
-                onClick={copy}
-              >
-                {copied ? (
-                  <IconCheck size={13} stroke={1.5} />
-                ) : (
-                  <IconCopy size={13} stroke={1.5} />
-                )}
-              </ActionIcon>
-            </Tooltip>
-          )}
-        </CopyButton>
-      </Group>
+      </span>
+      <div className="flex items-center gap-1">
+        <span
+          className="block max-w-[24ch] truncate font-mono text-xs text-muted-foreground"
+          title={row.email}
+        >
+          {maskEmail(row.email)}
+        </span>
+        <button
+          type="button"
+          onClick={() => void copy()}
+          aria-label={`Copy the full email address for ${row.name}`}
+          title={copied ? 'Copied' : 'Copy full email'}
+          className="p-0.5 text-subtle transition-colors hover:text-foreground"
+        >
+          {copied ? <Check className="size-3" /> : <Copy className="size-3" />}
+        </button>
+      </div>
     </div>
   );
 }
@@ -95,8 +93,8 @@ export function CustomerNameCell({ row }: { row: AdminCustomerRow }) {
 export function CustomerCreatedCell({ row }: { row: AdminCustomerRow }) {
   const formatted = formatDateTime(row.createdAt);
   return (
-    <Text component="span" size="sm" className={classes.timestamp} title={formatted ?? undefined}>
+    <span className="font-mono text-xs tabular-nums" title={formatted ?? undefined}>
       {formatted ?? '—'}
-    </Text>
+    </span>
   );
 }
