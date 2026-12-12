@@ -1,16 +1,14 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { IconCheck } from '@tabler/icons-react';
-import { SiteShell } from '@/components/layout/SiteShell';
+import { Check } from 'lucide-react';
+
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SiteShell } from '@/components/site/site-shell';
 import { VendorApplicationForm } from '@/components/vendor/VendorApplicationForm';
 import { TourLauncher } from '@/components/tour/TourLauncher';
 import { VENDOR_TOUR } from '@/lib/tours/vendor-tour';
-import { Container } from '@/components/ui/Container';
-import { PageHeader } from '@/components/ui/PageHeader';
-import { Surface } from '@/components/ui/Surface';
 import { listCategories } from '@/server/services/catalog.service';
-import classes from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'List your business',
@@ -60,9 +58,9 @@ async function VendorTypeOptions() {
 
 function FormSkeleton() {
   return (
-    <div className={classes.formSkeleton} aria-hidden>
+    <div className="flex flex-col gap-3" aria-hidden>
       {Array.from({ length: 4 }, (_, index) => (
-        <span key={index} className={classes.skeletonRow} />
+        <div key={index} className="h-16 animate-pulse bg-muted" />
       ))}
     </div>
   );
@@ -71,72 +69,71 @@ function FormSkeleton() {
 export default function PartnerWithUsPage() {
   return (
     <SiteShell>
-      <Container>
+      <div className="mx-auto max-w-[1200px] px-4 py-10 lg:px-6">
         <PageHeader
+          eyebrow="For venues and vendors"
           title="List your business on Life Events"
           description="Reach couples and companies who are already comparing published prices. Send the short form and the team gets in touch."
           breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'List your business' }]}
         />
 
-        {/*
-         * Two panels of equal height, not a loose column beside a card.
-         *
-         * The old layout put bare text on the left and a padded card on the
-         * right, so the two columns' first lines sat ~36px apart (the card's
-         * padding) and their bottom edges never matched. Giving the pitch its own
-         * muted panel means both columns share one inner inset, one top edge and
-         * one bottom edge; the steps block is pinned to the foot of its panel so
-         * the two bottom borders line up whatever the form's height.
-         */}
-        <div className={classes.layout}>
-          <Surface tone="muted" padding="lg" className={classes.pitchCard}>
-            <h2 className={classes.panelTitle}>Why list with us</h2>
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <section className="flex flex-col border border-border bg-muted/40 p-6">
+            <h2 className="font-serif text-xl tracking-[-0.015em]">Why list with us</h2>
 
-            <ul className={classes.reasons}>
+            <ul className="mt-4 flex flex-col gap-4">
               {REASONS.map((reason) => (
-                <li key={reason.title} className={classes.reason}>
-                  <span className={classes.reasonIcon} aria-hidden>
-                    <IconCheck size="0.875rem" stroke={2} />
+                <li key={reason.title} className="flex items-start gap-3">
+                  <span
+                    aria-hidden
+                    className="mt-0.5 flex size-5 shrink-0 items-center justify-center border border-border bg-background text-accent-strong"
+                  >
+                    <Check className="size-3" />
                   </span>
                   <div>
-                    <h3 className={classes.reasonTitle}>{reason.title}</h3>
-                    <p className={classes.reasonBody}>{reason.body}</p>
+                    <h3 className="text-sm font-medium">{reason.title}</h3>
+                    <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">
+                      {reason.body}
+                    </p>
                   </div>
                 </li>
               ))}
             </ul>
 
-            <div className={classes.who}>
-              <h3 className={classes.whoTitle}>Who can list</h3>
-              <p className={classes.whoBody}>
+            <div className="mt-6 border-t border-border pt-4">
+              <h3 className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+                Who can list
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 Venues, photographers and film-makers, planners and decorators, caterers, beauty
                 artists, entertainers, stationers, rental and transport businesses — and corporate
                 suppliers for conferences, launches and team offsites.
               </p>
             </div>
 
-            <div className={classes.steps} data-tour="vendor-form-steps">
-              <h3 className={classes.stepsTitle}>What happens next</h3>
-              <ol className={classes.stepList}>
-                {STEPS.map((step) => (
-                  <li key={step}>{step}</li>
+            <div className="mt-auto border-t border-border pt-4" data-tour="vendor-form-steps">
+              <h3 className="font-mono text-[10px] tracking-[0.12em] text-subtle uppercase">
+                What happens next
+              </h3>
+              <ol className="mt-2 flex flex-col gap-1.5">
+                {STEPS.map((step, index) => (
+                  <li key={step} className="flex gap-2 text-sm text-muted-foreground">
+                    <span className="font-mono text-[10px] text-accent-strong">
+                      {String(index + 1).padStart(2, '0')}
+                    </span>
+                    {step}
+                  </li>
                 ))}
               </ol>
             </div>
-          </Surface>
+          </section>
 
-          <Surface
-            tone="raised"
-            padding="lg"
-            elevated
-            className={classes.formCard}
-            data-tour="vendor-form"
-          >
-            <h2 className={classes.panelTitle}>Register your business</h2>
-            <p className={classes.panelLede}>
+          <section className="border border-border bg-card p-6 shadow-card" data-tour="vendor-form">
+            <h2 className="font-serif text-xl tracking-[-0.015em]">Register your business</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
               Four fields. No catalogue documents, no payment details, no account.
             </p>
-            <div className={classes.tourLaunch}>
+            <div className="mt-3">
               <TourLauncher
                 tour={VENDOR_TOUR}
                 mode="standalone"
@@ -145,12 +142,14 @@ export default function PartnerWithUsPage() {
                 size="xs"
               />
             </div>
-            <Suspense fallback={<FormSkeleton />}>
-              <VendorTypeOptions />
-            </Suspense>
-          </Surface>
+            <div className="mt-5">
+              <Suspense fallback={<FormSkeleton />}>
+                <VendorTypeOptions />
+              </Suspense>
+            </div>
+          </section>
         </div>
-      </Container>
+      </div>
     </SiteShell>
   );
 }
