@@ -3,10 +3,16 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const executablePath = path.join(here, '../../.playwright-browsers/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell');
+const executablePath = path.join(
+  here,
+  '../../.playwright-browsers/chromium_headless_shell-1248/chrome-headless-shell-mac-arm64/chrome-headless-shell',
+);
 
 const browser = await chromium.launch({ executablePath });
-const page = await browser.newPage({ viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 1.5 });
+const page = await browser.newPage({
+  viewport: { width: 1440, height: 1000 },
+  deviceScaleFactor: 1.5,
+});
 
 await page.goto('http://localhost:3000/sign-in', { waitUntil: 'domcontentloaded' });
 await page.waitForSelector('input[type=email]', { timeout: 30000 });
@@ -20,7 +26,16 @@ await page.goto('http://localhost:3000/admin/customers', { waitUntil: 'domconten
 await page.waitForTimeout(3000);
 await page.evaluate(() => document.fonts.ready);
 const noThanks = page.getByRole('button', { name: 'No thanks' });
-if (await noThanks.count()) await noThanks.first().click().catch(() => {});
-await page.screenshot({ path: path.join(here, 'admin-customers.jpg'), fullPage: true, type: 'jpeg', quality: 82 });
+if (await noThanks.count())
+  await noThanks
+    .first()
+    .click()
+    .catch(() => {});
+await page.screenshot({
+  path: path.join(here, 'admin-customers.jpg'),
+  fullPage: true,
+  type: 'jpeg',
+  quality: 82,
+});
 console.log('admin customers url', page.url());
 await browser.close();
