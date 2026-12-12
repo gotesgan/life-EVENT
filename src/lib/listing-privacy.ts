@@ -112,6 +112,25 @@ export function maskedListingName(listing: {
  * ("Gulmohar" for "Gulmohar Banjara Banquets") would need a confidence the data
  * does not support; the full name is the one string that is certain.
  */
+/**
+ * Removes phone numbers and email addresses from provider-authored prose.
+ *
+ * The enquiry gate withholds the contact block, but a business often repeats
+ * its number in the description ("Call 96898 94964"). Scrubbing the name alone
+ * left that channel visible, which defeats the gate. The replacement is a
+ * sentence rather than an empty string so the prose still reads.
+ */
+const EMAIL_PATTERN = /\b[\w.+-]+@[\w-]+\.[\w.-]+\b/g;
+const PHONE_PATTERN = /(?:\+?91[\s-]?)?[6-9](?:[\s-]?\d){9}\b/g;
+
+export function scrubContactDetails(text: string | null): string | null {
+  if (!text) return text;
+
+  return text
+    .replace(EMAIL_PATTERN, '[contact details hidden until enquiry]')
+    .replace(PHONE_PATTERN, '[contact details hidden until enquiry]');
+}
+
 export function scrubBusinessName(text: string | null, name: string): string | null {
   if (!text) return text;
 
@@ -340,7 +359,7 @@ export function publicListingCard(card: ListingCard, revealed: ReadonlySet<strin
     // corporate venue should read as "Hotel and resort in …", not "Corporate
     // venue in …", on a venues-first surface.
     name: maskedListingName({ ...card, category: card.venueType ?? card.category }),
-    tagline: scrubBusinessName(card.tagline, card.name),
+    tagline: scrubContactDetails(scrubBusinessName(card.tagline, card.name)),
     isNameHidden: true,
   };
 }
@@ -365,11 +384,11 @@ export function publicListingDetail(
 ): ListingDetail {
   if (isListingRevealed(revealed, listing)) return listing;
 
-  const scrub = (text: string | null) => scrubBusinessName(text, listing.name);
+  const scrub = (text: string | null) => scrubContactDetails(scrubBusinessName(text, listing.name));
   // Names and alt text also lose the brand words, because those fields often
   // repeat the brand outside the full trading name ("Gulmohar Grand Hall").
   const scrubLabel = (text: string | null) =>
-    scrubBrandTokens(scrubBusinessName(text, listing.name), listing.name);
+    scrubContactDetails(scrubBrandTokens(scrubBusinessName(text, listing.name), listing.name));
 
   return {
     ...listing,
