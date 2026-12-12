@@ -1,8 +1,16 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { ActionIcon, Menu, Text, Tooltip } from '@mantine/core';
-import { IconDots, IconLock, IconLockOpen, IconUserOff } from '@tabler/icons-react';
+import { Lock, LockOpen, MoreHorizontal, UserX } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/dropdown-menu';
 import { confirmAction, confirmWithReason } from './confirm';
 import { patchJson, notifyError, notifySuccess } from './api';
 import { USER_STATUS_LABELS, labelFor } from './status';
@@ -64,40 +72,35 @@ export function CustomerModerationControl({
       : 'Administrator accounts cannot be moderated here.';
 
     return (
-      <Tooltip label={explanation} withArrow>
-        <ActionIcon
-          variant="subtle"
-          color="gray"
-          size="sm"
-          disabled
-          aria-label={`Moderation actions for ${name}`}
-        >
-          <IconDots size={16} stroke={1.5} />
-        </ActionIcon>
-      </Tooltip>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        disabled
+        aria-label={`Moderation actions for ${name}`}
+        title={explanation}
+      >
+        <MoreHorizontal className="size-4" />
+      </Button>
     );
   }
 
   return (
-    <Menu withinPortal position="bottom-end" shadow="md" radius="md">
-      <Menu.Target>
-        <Tooltip label={`Moderation actions for ${name}`} withArrow>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="sm"
-            aria-label={`Moderation actions for ${name}`}
-          >
-            <IconDots size={16} stroke={1.5} />
-          </ActionIcon>
-        </Tooltip>
-      </Menu.Target>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label={`Moderation actions for ${name}`}
+          title={`Moderation actions for ${name}`}
+        >
+          <MoreHorizontal className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
 
-      <Menu.Dropdown>
+      <DropdownMenuContent align="end" className="w-56">
         {status !== 'ACTIVE' ? (
-          <Menu.Item
-            leftSection={<IconLockOpen size={15} stroke={1.5} />}
-            onClick={() =>
+          <DropdownMenuItem
+            onSelect={() =>
               confirmWithReason({
                 title: `Reactivate ${name}?`,
                 body: `The account regains access immediately. ${
@@ -113,14 +116,14 @@ export function CustomerModerationControl({
               })
             }
           >
+            <LockOpen className="size-4" aria-hidden />
             Reactivate
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : null}
 
         {status !== 'SUSPENDED' ? (
-          <Menu.Item
-            leftSection={<IconLock size={15} stroke={1.5} />}
-            onClick={() =>
+          <DropdownMenuItem
+            onSelect={() =>
               confirmWithReason({
                 title: `Suspend ${name}?`,
                 body: 'Suspending blocks sign-in and every authenticated page immediately. It is reversible.',
@@ -130,36 +133,40 @@ export function CustomerModerationControl({
               })
             }
           >
+            <Lock className="size-4" aria-hidden />
             Suspend account
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : null}
 
         {status !== 'DEACTIVATED' ? (
-          <Menu.Item
-            color="red"
-            leftSection={<IconUserOff size={15} stroke={1.5} />}
-            onClick={() =>
-              confirmAction({
-                title: `Deactivate ${name}?`,
-                body: (
-                  <Text size="sm" lh={1.6}>
-                    Deactivating records the account as closed. Their enquiries stay in the back
-                    office, but the account can no longer sign in and is treated as inactive
-                    everywhere.
-                  </Text>
-                ),
-                confirmLabel: 'Deactivate account',
-                onConfirm: () =>
-                  setStatus('DEACTIVATED', 'Deactivated by an administrator').catch(
-                    (error: unknown) => notifyError(error, 'Account not updated'),
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() =>
+                confirmAction({
+                  title: `Deactivate ${name}?`,
+                  body: (
+                    <p className="text-sm leading-relaxed">
+                      Deactivating records the account as closed. Their enquiries stay in the back
+                      office, but the account can no longer sign in and is treated as inactive
+                      everywhere.
+                    </p>
                   ),
-              })
-            }
-          >
-            Deactivate account
-          </Menu.Item>
+                  confirmLabel: 'Deactivate account',
+                  onConfirm: () =>
+                    setStatus('DEACTIVATED', 'Deactivated by an administrator').catch(
+                      (error: unknown) => notifyError(error, 'Account not updated'),
+                    ),
+                })
+              }
+            >
+              <UserX className="size-4" aria-hidden />
+              Deactivate account
+            </DropdownMenuItem>
+          </>
         ) : null}
-      </Menu.Dropdown>
-    </Menu>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
