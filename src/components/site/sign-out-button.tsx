@@ -13,7 +13,13 @@ import { Button } from '@/components/shadcn/button';
  * `/api/auth/sign-out`, no client auth SDK, and local pending state so a slow
  * request cannot be double-submitted.
  */
-export function SignOutButton({ redirectTo = '/' }: { redirectTo?: string }) {
+export function SignOutButton({
+  redirectTo = '/',
+  showLabel = false,
+}: {
+  redirectTo?: string;
+  showLabel?: boolean;
+}) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -38,14 +44,15 @@ export function SignOutButton({ redirectTo = '/' }: { redirectTo?: string }) {
 
   return (
     <Button
-      variant="ghost"
-      size="icon-sm"
+      variant={showLabel ? 'outline' : 'ghost'}
+      size={showLabel ? 'sm' : 'icon-sm'}
       onClick={signOut}
       disabled={pending}
       aria-label={failed ? 'Sign out failed, retry' : 'Sign out'}
       title={failed ? 'Sign out failed — please try again' : 'Sign out'}
     >
       <LogOut className="size-4" />
+      {showLabel ? (failed ? 'Retry sign out' : 'Sign out') : null}
     </Button>
   );
 }

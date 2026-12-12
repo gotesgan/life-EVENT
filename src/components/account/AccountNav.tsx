@@ -1,6 +1,6 @@
 import Link from 'next/link';
-import { cx } from '@/components/ui';
-import classes from './AccountNav.module.css';
+
+import { cn } from '@/lib/utils';
 
 export type AccountSection = 'overview' | 'enquiries' | 'profile';
 
@@ -10,31 +10,30 @@ const LINKS: ReadonlyArray<{ id: AccountSection; href: string; label: string }> 
   { id: 'profile', href: '/account/profile', label: 'Profile' },
 ];
 
-export interface AccountNavProps {
-  active: AccountSection;
-}
-
 /**
  * The three account destinations, as real links.
  *
  * A Server Component with an explicit `active` prop rather than a pathname hook:
  * the active tab is already known where the page is rendered, so this costs no
- * client JavaScript and cannot mismatch during hydration. It renders inside the
- * caller's `<main>`, so it is a `<nav>` labelled "Account", not a second
- * landmark for the whole page.
+ * client JavaScript and cannot mismatch during hydration.
  */
-export function AccountNav({ active }: AccountNavProps) {
+export function AccountNav({ active }: { active: AccountSection }) {
   return (
-    <nav className={classes.nav} aria-label="Account">
-      <ul className={classes.list}>
+    <nav aria-label="Account" className="mt-6 border-b border-border">
+      <ul className="flex gap-1">
         {LINKS.map((link) => {
           const isActive = link.id === active;
           return (
             <li key={link.id}>
               <Link
                 href={link.href}
-                className={cx(classes.link, isActive && classes.active)}
                 aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  '-mb-px inline-block border-b-2 px-3 py-2 text-sm font-medium transition-colors',
+                  isActive
+                    ? 'border-foreground text-foreground'
+                    : 'border-transparent text-muted-foreground hover:text-foreground',
+                )}
               >
                 {link.label}
               </Link>
