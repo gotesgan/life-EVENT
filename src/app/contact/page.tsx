@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageSection } from '@/components/layout/PageSection';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { Container, PageHeader, Prose, Surface } from '@/components/ui';
+import { SiteShell } from '@/components/site/site-shell';
+import { PageHeader, Prose, Surface } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Contact',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function ContactPage() {
   return (
     <SiteShell>
-      <Container size="prose" className="surface--editorial">
+      <div className="mx-auto max-w-3xl px-4 py-10 lg:px-6">
         <PageHeader
           title="How to reach us"
           description="The routes below are the ones that work today. Everything about an enquiry is handled through the enquiry itself, so a reference code is the fastest way to get a useful answer."
@@ -85,7 +85,7 @@ export default function ContactPage() {
             </Prose>
           </Surface>
         </PageSection>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

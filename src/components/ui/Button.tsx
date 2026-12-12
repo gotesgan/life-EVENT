@@ -2,6 +2,7 @@
 
 import { forwardRef, type ForwardedRef } from 'react';
 import { Button as MantineButton, type ButtonProps as MantineButtonProps } from '@mantine/core';
+import { Slot } from '@radix-ui/react-slot';
 
 import { cn } from '@/lib/utils';
 
@@ -37,6 +38,8 @@ export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonE
   classNames?: Record<string, string>;
   loaderProps?: Record<string, unknown>;
   'data-tour'?: string;
+  /** Render the single child as the button root (shadcn-style). */
+  asChild?: boolean;
 }
 
 /**
@@ -105,11 +108,43 @@ function resolveSize(size: string | undefined): ButtonSize {
 }
 
 function ButtonImpl(
-  { variant, size, color, className, classNames, fullWidth, ...rest }: ButtonProps,
+  {
+    variant,
+    size,
+    color,
+    className,
+    classNames,
+    fullWidth,
+    asChild = false,
+    children,
+    ...rest
+  }: ButtonProps,
   ref: ForwardedRef<HTMLButtonElement>,
 ) {
   const resolvedVariant = resolveVariant(typeof variant === 'string' ? variant : undefined, color);
   const resolvedSize = resolveSize(typeof size === 'string' ? size : undefined);
+
+  const classes = cn(
+    'inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors outline-none',
+    'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'disabled:pointer-events-none disabled:opacity-50',
+    VARIANT_CLASS[resolvedVariant],
+    SIZE_CLASS[resolvedSize],
+    fullWidth && 'w-full',
+    className,
+  );
+
+  if (asChild) {
+    return (
+      <Slot
+        ref={ref as React.Ref<HTMLElement>}
+        className={classes}
+        {...(rest as Record<string, unknown>)}
+      >
+        {children}
+      </Slot>
+    );
+  }
 
   return (
     <MantineButton
@@ -122,15 +157,7 @@ function ButtonImpl(
       size={resolvedSize}
       color={undefined}
       fullWidth={fullWidth}
-      className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors outline-none',
-        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        'disabled:pointer-events-none disabled:opacity-50',
-        VARIANT_CLASS[resolvedVariant],
-        SIZE_CLASS[resolvedSize],
-        fullWidth && 'w-full',
-        className,
-      )}
+      className={classes}
       classNames={
         {
           inner: 'flex items-center gap-2',
@@ -139,7 +166,9 @@ function ButtonImpl(
           ...classNames,
         } as MantineButtonProps['classNames']
       }
-    />
+    >
+      {children}
+    </MantineButton>
   );
 }
 

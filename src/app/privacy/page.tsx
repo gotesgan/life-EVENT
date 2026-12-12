@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageSection } from '@/components/layout/PageSection';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { Container, PageHeader, Prose, Surface } from '@/components/ui';
+import { SiteShell } from '@/components/site/site-shell';
+import { PageHeader, Prose, Surface } from '@/components/ui';
 import { PRIVACY_POLICY_VERSION } from '@/lib/validation/enquiry';
 
 export const metadata: Metadata = {
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export default function PrivacyPage() {
   return (
     <SiteShell>
-      <Container size="prose" className="surface--editorial">
+      <div className="mx-auto max-w-3xl px-4 py-10 lg:px-6">
         <PageHeader
           title="Privacy notice"
           description="This notice describes what this build actually does. Where something a full privacy programme would include is missing, it is named as missing rather than implied."
@@ -119,7 +119,7 @@ export default function PrivacyPage() {
             </p>
           </Prose>
         </PageSection>
-      </Container>
+      </div>
     </SiteShell>
   );
 }
