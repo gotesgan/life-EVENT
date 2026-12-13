@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "prisma generate && next build",
+    "build": "prisma generate && next build --webpack",
     "vercel-build": "prisma generate && prisma migrate deploy && tsx scripts/deploy/bootstrap-catalogue.mts && tsx scripts/deploy/upload-media-to-r2.mts && next build",
     "catalogue:bootstrap": "tsx scripts/deploy/bootstrap-catalogue.mts",
     "media:r2": "tsx scripts/deploy/upload-media-to-r2.mts",
