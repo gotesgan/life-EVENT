@@ -1,11 +1,10 @@
-import Link from '@/components/ui/ClientLink';
-import { Group, Text } from '@mantine/core';
-import { StatusBadge } from '@/components/ui';
+import Link from 'next/link';
+
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { formatDate, formatDateTime, formatPriceRange } from '@/lib/format';
 import type { AdminEnquiryListRow } from '@/server/dto/enquiry.dto';
 import { ENQUIRY_LABELS, ENQUIRY_TONES, ENQUIRY_VARIANTS, labelFor } from './status';
 import { RowStack } from './AdminTable';
-import classes from './Enquiries.module.css';
 
 /**
  * Shared presentation for the enquiry screens.
@@ -46,17 +45,13 @@ export interface EnquiryReferenceCellProps {
 export function EnquiryReferenceCell({ row }: EnquiryReferenceCellProps) {
   return (
     <RowStack>
-      <Text
-        component={Link}
+      <Link
         href={`/admin/enquiries/${row.id}`}
-        size="sm"
-        fw={600}
-        c="var(--app-text)"
         title={`Open ${row.referenceCode}`}
-        className={`${classes.referenceLink} ${classes.truncate}`}
+        className="block max-w-[18ch] truncate font-mono text-sm font-medium underline-offset-4 hover:underline"
       >
         {row.referenceCode}
-      </Text>
+      </Link>
       {row.isPotentialDuplicate ? (
         <StatusBadge tone="warning" size="sm" dot>
           Possible duplicate
@@ -78,27 +73,21 @@ export function EnquiryReferenceCell({ row }: EnquiryReferenceCellProps) {
 export function EnquiryContactCell({ row }: EnquiryReferenceCellProps) {
   return (
     <RowStack>
-      <Text size="sm" fw={550} title={row.contactName} className={classes.truncate}>
+      <span className="block max-w-[24ch] truncate text-sm font-medium" title={row.contactName}>
         {row.contactName}
-      </Text>
-      <Text
-        component="span"
-        size="xs"
-        c="dimmed"
+      </span>
+      <span
+        className="block max-w-[24ch] truncate font-mono text-xs text-muted-foreground"
         title={row.contactEmailMasked}
-        className={`${classes.masked} ${classes.truncate}`}
       >
         {row.contactEmailMasked}
-      </Text>
-      <Text
-        component="span"
-        size="xs"
-        c="dimmed"
+      </span>
+      <span
+        className="block max-w-[24ch] truncate font-mono text-xs text-muted-foreground"
         title={row.contactPhoneMasked}
-        className={`${classes.masked} ${classes.truncate}`}
       >
         {row.contactPhoneMasked}
-      </Text>
+      </span>
     </RowStack>
   );
 }
@@ -108,23 +97,22 @@ export function EnquiryEventCell({ row }: EnquiryReferenceCellProps) {
 
   return (
     <RowStack>
-      <Text
-        size="sm"
-        c={row.eventTypeName ? undefined : 'dimmed'}
+      <span
+        className={
+          row.eventTypeName
+            ? 'block max-w-[20ch] truncate text-sm'
+            : 'block max-w-[20ch] truncate text-sm text-muted-foreground'
+        }
         title={row.eventTypeName ?? 'No event type recorded'}
-        className={classes.truncate}
       >
         {row.eventTypeName ?? '—'}
-      </Text>
-      <Text
-        component="span"
-        size="xs"
-        c="dimmed"
+      </span>
+      <span
+        className="block max-w-[20ch] truncate text-xs text-muted-foreground"
         title={eventDate ?? 'No date yet'}
-        className={classes.truncate}
       >
         {eventDate ?? 'No date yet'}
-      </Text>
+      </span>
     </RowStack>
   );
 }
@@ -142,20 +130,19 @@ export function enquiryBudget(row: AdminEnquiryListRow): string {
 /** One chip per provider lead, so a multi-business enquiry is readable at a glance. */
 export function EnquiryProvidersCell({ row }: EnquiryReferenceCellProps) {
   if (row.listings.length === 0) {
-    return (
-      <Text size="sm" c="dimmed">
-        No provider leads
-      </Text>
-    );
+    return <span className="text-sm text-muted-foreground">No provider leads</span>;
   }
 
   return (
     <RowStack>
       {row.listings.map((lead) => (
-        <Group key={lead.enquiryListingId} gap={6} wrap="nowrap" align="center">
-          <Text size="xs" className={`${classes.leadName} ${classes.truncate}`} title={lead.name}>
+        <div key={lead.enquiryListingId} className="flex items-center gap-1.5">
+          <span
+            className="block max-w-[18ch] truncate text-xs text-muted-foreground"
+            title={lead.name}
+          >
             {lead.name}
-          </Text>
+          </span>
           <StatusBadge
             tone={ENQUIRY_TONES[lead.status] ?? 'neutral'}
             variant={ENQUIRY_VARIANTS[lead.status] ?? 'soft'}
@@ -164,7 +151,7 @@ export function EnquiryProvidersCell({ row }: EnquiryReferenceCellProps) {
           >
             {labelFor(ENQUIRY_LABELS, lead.status)}
           </StatusBadge>
-        </Group>
+        </div>
       ))}
     </RowStack>
   );
@@ -174,14 +161,16 @@ export function EnquiryAssigneeCell({ row }: EnquiryReferenceCellProps) {
   const assignee = row.assignment?.assignedAdminName ?? 'Unassigned';
 
   return (
-    <Text
-      size="sm"
-      c={row.assignment ? undefined : 'dimmed'}
+    <span
+      className={
+        row.assignment
+          ? 'block max-w-[18ch] truncate text-sm'
+          : 'block max-w-[18ch] truncate text-sm text-muted-foreground'
+      }
       title={assignee}
-      className={classes.truncate}
     >
       {assignee}
-    </Text>
+    </span>
   );
 }
 
@@ -189,8 +178,8 @@ export function EnquiryCreatedCell({ row }: EnquiryReferenceCellProps) {
   const formatted = formatDateTime(row.createdAt);
 
   return (
-    <Text component="span" size="sm" className={classes.timestamp} title={formatted ?? undefined}>
+    <span className="font-mono text-xs tabular-nums" title={formatted ?? undefined}>
       {formatted ?? '—'}
-    </Text>
+    </span>
   );
 }

@@ -1,19 +1,19 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import Link from '@/components/ui/ClientLink';
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Button } from '@mantine/core';
-import { FilterNavigationProvider } from '@/components/filters/useFilterNavigation';
-import { FilterPanel } from '@/components/filters/FilterPanel';
-import { MobileFilterDrawer } from '@/components/filters/MobileFilterDrawer';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { ListingGrid } from '@/components/listing/ListingGrid';
-import { Container } from '@/components/ui/Container';
-import { cx } from '@/components/ui/cx';
-import { NotFoundError } from '@/lib/errors';
+import { ArrowRight } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { ListingDetailSkeleton } from '@/components/ui/Skeletons';
+import { FilterNavigationProvider } from '@/components/filters/useFilterNavigation';
+import { SiteShell } from '@/components/site/site-shell';
+import { VenueCard } from '@/components/site/venue-card';
+import { FilterPanel } from '@/components/site/filters/filter-panel';
+import { MobileFilterSheet } from '@/components/site/filters/mobile-filter-sheet';
+import { NotFoundError } from '@/lib/errors';
 import { getAppUrl } from '@/lib/env';
 import { searchQuerySchema } from '@/lib/validation/search';
 import {
@@ -26,7 +26,6 @@ import {
 } from '@/server/services/catalog.service';
 import { searchPublicListings } from '@/server/services/search.service';
 import { getRevealedSlugs, publicListingCards } from '@/lib/listing-privacy';
-import classes from './page.module.css';
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
@@ -37,7 +36,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
 
   try {
     const detail = await getCategoryDetail(slug);
-    const title = detail.category.metaTitle ?? `${detail.category.name} — vendors and prices`;
+    const title = detail.category.metaTitle ?? `${detail.category.name} — venues and prices`;
     const description =
       detail.category.metaDescription ??
       detail.category.shortDescription ??
@@ -71,7 +70,7 @@ async function CategoryLanding({ slug }: { slug: string }) {
     throw error;
   }
 
-  const { category, parent, children, listingCount, filterDefinitions } = detail;
+  const { category, parent, children, listingCount } = detail;
   const browseHref = `/vendors?category=${encodeURIComponent(category.slug)}`;
 
   const revealed = await getRevealedSlugs();
@@ -94,8 +93,10 @@ async function CategoryLanding({ slug }: { slug: string }) {
   ]);
   const preview = { ...previewResult, cards: publicListingCards(previewResult.cards, revealed) };
 
+  const flatCategories = categories.flatMap((root) => [root, ...root.children]);
+
   const facets = {
-    categories: categories.map((item) => ({
+    categories: flatCategories.map((item) => ({
       slug: item.slug,
       name: item.name,
       listingCount: item.listingCount,
@@ -112,9 +113,9 @@ async function CategoryLanding({ slug }: { slug: string }) {
   return (
     <>
       <PageHeader
+        eyebrow={`${listingCount} published ${listingCount === 1 ? 'listing' : 'listings'}`}
         title={category.name}
         description={category.shortDescription}
-        eyebrow={`${listingCount} published ${listingCount === 1 ? 'listing' : 'listings'}`}
         breadcrumbs={[
           { label: 'Home', href: '/' },
           { label: 'Categories', href: '/categories' },
@@ -124,97 +125,103 @@ async function CategoryLanding({ slug }: { slug: string }) {
       />
 
       <FilterNavigationProvider basePath="/vendors" seed={{ category: category.slug }}>
-        <div className={cx(classes.layout, 'surface--dense')}>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
           {/* The sidebar performs the search on `/vendors`, seeded with this
-              category, so every control here lands on the results surface with the
-              category already applied. */}
-          <aside className={classes.sidebar} aria-label={`Filters for ${category.name}`}>
-            <FilterPanel
-              facets={facets}
-              definitions={filterDefinitions}
-              categoryName={category.name}
-              idPrefix="category"
-              bounds={bounds}
-            />
+              category, so every control here lands on the results surface with
+              the category already applied. */}
+          <aside aria-label={`Filters for ${category.name}`} className="hidden lg:block">
+            <div className="sticky top-[calc(var(--site-header-height)+1rem)]">
+              <FilterPanel facets={facets} bounds={bounds} idPrefix="category" />
+            </div>
           </aside>
 
-          {/* Below `md` the sidebar above is `display: none`, so this drawer is the
-              only route to the same panel — including the category's attribute
-              filters, which are the reason this page exists. Above `md` the
-              wrapper collapses and the sidebar takes over. */}
-          <div className={classes.mobileFilters}>
-            <MobileFilterDrawer
-              facets={facets}
-              definitions={filterDefinitions}
-              categoryName={category.name}
-              /* This landing page's own URL never carries a filter: every control
-                 in the panel navigates to `/vendors?category=…`. The count is
-                 therefore genuinely zero, not an unknown. */
-              activeFilterCount={0}
-              /* The unfiltered category total is exactly what `/vendors` shows
-                 before any filter is applied, so the trigger cannot overstate. */
-              resultCount={listingCount}
-              bounds={bounds}
-            />
-          </div>
+          <div>
+            <div className="flex flex-wrap items-center gap-3">
+              <MobileFilterSheet facets={facets} bounds={bounds} activeCount={0} />
+              {children.length > 0 ? (
+                <ul
+                  className="flex flex-wrap gap-1.5"
+                  aria-label={`Subcategories of ${category.name}`}
+                >
+                  {children.map((child) => (
+                    <li key={child.id}>
+                      <Link
+                        href={`/categories/${child.slug}`}
+                        className="inline-block border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-foreground/40 hover:text-foreground"
+                      >
+                        {child.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
 
-          <div className={classes.content}>
-            {children.length > 0 ? (
-              <ul
-                className={classes.subcategories}
-                aria-label={`Subcategories of ${category.name}`}
-              >
-                {children.map((child) => (
-                  <li key={child.id}>
-                    <Link className={classes.subcategory} href={`/categories/${child.slug}`}>
-                      {child.name}
-                    </Link>
+            <div className="mt-6">
+              <SectionHeading
+                title={`${category.name} listings`}
+                description={
+                  preview.cards.length < listingCount
+                    ? `Showing the first ${preview.cards.length} of ${listingCount}.`
+                    : undefined
+                }
+                action={
+                  <Link
+                    href={browseHref}
+                    className="inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"
+                  >
+                    See all {listingCount}
+                    <ArrowRight className="size-3.5" aria-hidden />
+                  </Link>
+                }
+              />
+            </div>
+
+            {preview.cards.length > 0 ? (
+              <ul className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                {preview.cards.map((listing, index) => (
+                  <li key={listing.id}>
+                    <VenueCard listing={listing} priority={index === 0} />
                   </li>
                 ))}
               </ul>
-            ) : null}
+            ) : (
+              <div className="mt-6 border border-border p-10 text-center">
+                <p className="font-serif text-2xl">No published listings yet</p>
+                <p className="mx-auto mt-2 max-w-[52ch] text-sm text-muted-foreground">
+                  This category has no published businesses at the moment. Browse the full directory
+                  in the meantime.
+                </p>
+                <Button asChild variant="outline" className="mt-4">
+                  <Link href="/vendors">Browse all venues</Link>
+                </Button>
+              </div>
+            )}
 
-            <SectionHeading
-              title={`${category.name} listings`}
-              description={
-                preview.cards.length < listingCount
-                  ? `Showing the first ${preview.cards.length} of ${listingCount}.`
-                  : undefined
-              }
-              action={
-                <Link className={classes.seeAll} href={browseHref}>
-                  See all {listingCount}
-                </Link>
-              }
-            />
-
-            <ListingGrid
-              listings={preview.cards}
-              label={`${category.name} listings`}
-              variant="grid"
-            />
-
-            {/* The preview ends here. Without this the page finished on a
-                footnote and the only route to the full list was back at the
-                top, which is the scroll the visitor has just done. */}
-            <div className={classes.browsePanel}>
-              <div className={classes.browsePanelText}>
-                <p className={classes.browsePanelEyebrow}>Still deciding?</p>
-                <p className={classes.browsePanelTitle}>Narrow it down to the ones that fit</p>
-                <p className={classes.browsePanelBody}>
-                  Filter by city, guest count, budget and amenities on the full results page.
+            <div className="mt-10 flex flex-col items-start justify-between gap-4 border border-border bg-muted/40 p-6 sm:flex-row sm:items-center">
+              <div>
+                <p className="font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
+                  Still deciding?
+                </p>
+                <p className="mt-1 font-serif text-xl tracking-[-0.015em]">
+                  Narrow it down to the ones that fit
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Filter by city, guest count, budget and facilities on the full results page.
                 </p>
               </div>
-              <Button component={Link} href={browseHref} size="md">
-                Browse all {listingCount} venues
+              <Button asChild size="lg" className="shrink-0">
+                <Link href={browseHref}>Browse all {listingCount} venues</Link>
               </Button>
             </div>
 
             {category.description ? (
-              <div className={classes.prose}>{category.description}</div>
+              <div className="mt-8 max-w-[72ch] text-sm leading-relaxed text-muted-foreground">
+                {category.description}
+              </div>
             ) : null}
 
-            <p className={classes.meta}>
+            <p className="mt-6 text-xs text-subtle">
               Prices shown are the ones each business published. Where nothing is published, the
               listing says “Price on request” rather than guessing.
             </p>
@@ -225,16 +232,34 @@ async function CategoryLanding({ slug }: { slug: string }) {
   );
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
-  const { slug } = await params;
-
+export default function CategoryPage({ params }: CategoryPageProps) {
   return (
     <SiteShell>
-      <Container>
-        <Suspense fallback={<ListingDetailSkeleton />}>
-          <CategoryLanding slug={slug} />
+      <div className="mx-auto max-w-[1440px] px-4 py-10 lg:px-6">
+        <Suspense
+          fallback={
+            <div className="flex flex-col gap-6">
+              <Skeleton className="h-4 w-64" />
+              <Skeleton className="h-10 w-1/2" />
+              <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+                <Skeleton className="hidden h-[600px] rounded-none lg:block" />
+                <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+                  {Array.from({ length: 6 }, (_, index) => (
+                    <Skeleton key={index} className="aspect-[4/3] rounded-none" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          }
+        >
+          <CategoryRoute params={params} />
         </Suspense>
-      </Container>
+      </div>
     </SiteShell>
   );
+}
+
+async function CategoryRoute({ params }: CategoryPageProps) {
+  const { slug } = await params;
+  return <CategoryLanding slug={slug} />;
 }

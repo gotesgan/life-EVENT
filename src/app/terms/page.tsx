@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageSection } from '@/components/layout/PageSection';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { Container, PageHeader, Prose, Surface } from '@/components/ui';
+import { SiteShell } from '@/components/site/site-shell';
+import { PageHeader, Prose, Surface } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'Terms of use',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function TermsPage() {
   return (
     <SiteShell>
-      <Container size="prose" className="surface--editorial">
+      <div className="mx-auto max-w-3xl px-4 py-10 lg:px-6">
         <PageHeader
           title="Terms of use"
           description="Plain terms for a plain service. Life Events helps you find businesses and send them an enquiry. Nothing more is promised here."
@@ -126,7 +126,7 @@ export default function TermsPage() {
             </p>
           </Prose>
         </PageSection>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

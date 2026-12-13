@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense, type ReactNode } from 'react';
-import { Bodoni_Moda, Jost } from 'next/font/google';
+import { Bodoni_Moda, Fraunces, Geist, Geist_Mono, Jost } from 'next/font/google';
 import { ColorSchemeScript, mantineHtmlProps } from '@mantine/core';
 import { AppProviders } from '@/theme/app-providers';
 import { ConsentBanner } from '@/components/integrations/ConsentBanner';
@@ -35,6 +35,33 @@ const body = Jost({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',
+});
+
+/*
+ * The new design language (see `docs/design-directions/`).
+ *
+ * Fraunces is the editorial display face, Geist the interface face and Geist
+ * Mono the numeral face for prices, capacities and labels. They are loaded
+ * alongside Bodoni/Jost while the migration runs; the old pair is removed with
+ * the last Mantine page.
+ */
+const serif = Fraunces({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-fraunces',
+  axes: ['opsz'],
+});
+
+const sans = Geist({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-geist-sans',
+});
+
+const mono = Geist_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  variable: '--font-geist-mono',
 });
 
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000';
@@ -147,11 +174,20 @@ export const viewport: Viewport = {
  */
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable}`} {...mantineHtmlProps}>
+    <html
+      lang="en"
+      className={`${display.variable} ${body.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
+      {...mantineHtmlProps}
+    >
       <head>
         {/* Must match `COLOR_SCHEME_STORAGE_KEY` in src/theme/color-scheme.ts and
             the manager handed to MantineProvider in AppProviders. */}
         <ColorSchemeScript defaultColorScheme="auto" localStorageKey="liveenvt-color-scheme" />
+        {/* Motion primitives start hidden and reveal on scroll. Without JS that
+            would leave the content invisible, so the fallback forces it back. */}
+        <noscript>
+          <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
       </head>
       <body>
         <AppProviders defaultColorScheme="auto">

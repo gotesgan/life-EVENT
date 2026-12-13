@@ -33,6 +33,9 @@ export function buildListingCardSelect(cardAttributeIds: readonly string[]) {
     verificationStatus: true,
     isFeatured: true,
     primaryCategory: { select: { name: true, slug: true } },
+    categories: {
+      select: { category: { select: { name: true, slug: true, path: true } } },
+    },
     primaryLocation: { select: { name: true, slug: true, type: true } },
     media: {
       where: { status: 'READY' as const },
@@ -118,6 +121,12 @@ export function toListingCard(
     category: row.primaryCategory
       ? { name: row.primaryCategory.name, slug: row.primaryCategory.slug }
       : null,
+    venueType: (() => {
+      const venue = row.categories.find(
+        (entry) => entry.category.path === 'venues' || entry.category.path.startsWith('venues/'),
+      );
+      return venue ? { name: venue.category.name, slug: venue.category.slug } : null;
+    })(),
     location: row.primaryLocation
       ? {
           name: row.primaryLocation.name,

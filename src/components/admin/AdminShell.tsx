@@ -1,93 +1,69 @@
 'use client';
 
 import { type ReactNode, useState } from 'react';
-import Link from '@/components/ui/ClientLink';
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AppShell, Badge, Burger, Group, NavLink, ScrollArea, Stack, Text } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import {
-  IconAdjustmentsHorizontal,
-  IconBuildingStore,
-  IconCalendarEvent,
-  IconCategory,
-  IconChartBar,
-  IconSettings,
-  IconExternalLink,
-  IconInbox,
-  IconLayoutDashboard,
-  IconMapPin,
-  IconShieldCheck,
-  IconSofa,
-  IconTags,
-  IconUserPlus,
-  IconUsers,
-} from '@tabler/icons-react';
-import { BrandMark, ThemeToggle } from '@/components/ui';
-import { TourHost } from '@/components/tour/TourHost';
-import classes from './AdminShell.module.css';
+  BarChart3,
+  CalendarDays,
+  ChevronDown,
+  ExternalLink,
+  FolderTree,
+  Inbox,
+  LayoutDashboard,
+  MapPin,
+  Menu,
+  Settings,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sofa,
+  Store,
+  Tags,
+  UserPlus,
+  Users,
+  type LucideIcon,
+} from 'lucide-react';
 
-/** The topbar is a single dense line: enough for orientation, not a banner. */
-const HEADER_HEIGHT = 52;
-const NAVBAR_WIDTH = 244;
+import { Badge } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/shadcn/sheet';
+import { ThemeToggle } from '@/components/site/theme-toggle';
+import { TourHost } from '@/components/tour/TourHost';
+import { cn } from '@/lib/utils';
 
 interface NavItem {
   href: string;
   label: string;
-  icon: ReactNode;
+  icon: LucideIcon;
   /** `inbox` renders the NEW enquiry badge. */
   badge?: 'inbox';
 }
 
 const PRIMARY_NAV: NavItem[] = [
-  { href: '/admin', label: 'Overview', icon: <IconLayoutDashboard size={18} stroke={1.5} /> },
-  {
-    href: '/admin/listings',
-    label: 'Listings',
-    icon: <IconBuildingStore size={18} stroke={1.5} />,
-  },
-  {
-    href: '/admin/enquiries',
-    label: 'Enquiries',
-    icon: <IconInbox size={18} stroke={1.5} />,
-    badge: 'inbox',
-  },
-  {
-    href: '/admin/vendor-applications',
-    label: 'Vendor applications',
-    icon: <IconUserPlus size={18} stroke={1.5} />,
-  },
-  { href: '/admin/customers', label: 'Customers', icon: <IconUsers size={18} stroke={1.5} /> },
-  { href: '/admin/reports', label: 'Reports', icon: <IconChartBar size={18} stroke={1.5} /> },
-  { href: '/admin/settings', label: 'Settings', icon: <IconSettings size={18} stroke={1.5} /> },
+  { href: '/admin', label: 'Overview', icon: LayoutDashboard },
+  { href: '/admin/listings', label: 'Listings', icon: Store },
+  { href: '/admin/enquiries', label: 'Enquiries', icon: Inbox, badge: 'inbox' },
+  { href: '/admin/vendor-applications', label: 'Vendor applications', icon: UserPlus },
+  { href: '/admin/customers', label: 'Customers', icon: Users },
+  { href: '/admin/reports', label: 'Reports', icon: BarChart3 },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 const CATALOGUE_NAV: NavItem[] = [
-  {
-    href: '/admin/catalogue/categories',
-    label: 'Categories',
-    icon: <IconCategory size={18} stroke={1.5} />,
-  },
-  {
-    href: '/admin/catalogue/attributes',
-    label: 'Attributes',
-    icon: <IconAdjustmentsHorizontal size={18} stroke={1.5} />,
-  },
-  {
-    href: '/admin/catalogue/locations',
-    label: 'Locations',
-    icon: <IconMapPin size={18} stroke={1.5} />,
-  },
-  {
-    href: '/admin/catalogue/event-types',
-    label: 'Event types',
-    icon: <IconCalendarEvent size={18} stroke={1.5} />,
-  },
-  {
-    href: '/admin/catalogue/amenities',
-    label: 'Amenities',
-    icon: <IconSofa size={18} stroke={1.5} />,
-  },
+  { href: '/admin/catalogue/categories', label: 'Categories', icon: FolderTree },
+  { href: '/admin/catalogue/attributes', label: 'Attributes', icon: SlidersHorizontal },
+  { href: '/admin/catalogue/locations', label: 'Locations', icon: MapPin },
+  { href: '/admin/catalogue/event-types', label: 'Event types', icon: CalendarDays },
+  { href: '/admin/catalogue/amenities', label: 'Amenities', icon: Sofa },
 ];
+
+const COMPLIANCE_NAV: NavItem[] = [{ href: '/admin/audit', label: 'Audit log', icon: ShieldCheck }];
 
 export interface AdminShellProps {
   children: ReactNode;
@@ -102,170 +78,167 @@ function isActivePath(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function navClasses(active: boolean, parent = false): string {
-  return [classes.navItem, active ? classes.navItemActive : '', parent ? classes.navItemParent : '']
-    .filter(Boolean)
-    .join(' ');
-}
-
-function navLabel(label: string, active: boolean): ReactNode {
-  return (
-    <span className={classes.navLabel}>
-      <span
-        aria-hidden
-        className={active ? classes.navMarker : `${classes.navMarker} ${classes.navMarkerIdle}`}
-      />
-      {label}
-    </span>
-  );
-}
-
 /**
  * The interactive half of the admin chrome.
  *
  * The Server Component layout owns the authorization decision; this component
  * only draws the shell, so no client code ever decides whether a route is
- * reachable. Nav links use `Link` (real anchors) so keyboard and middle-click
- * behave.
+ * reachable. Nav links are real anchors, so keyboard and middle-click behave.
  *
- * The active row carries **three** channels, none of them colour alone (guide
- * §6.5.4): `aria-current="page"`, a solid marker bar, and the `--app-brand-soft`
- * fill. It is deliberately *not* a primary fill — the action colour stays
- * reserved for the buttons on the page, so "this is where you are" can never be
- * misread as "this does something". The marker is a real child span so it is a
- * styleable box, and it is `aria-hidden` so it cannot alter the link's name.
- *
- * Layout: the rail and topbar share one chrome surface (`--app-surface-muted`)
- * and the workspace is a raised pane, so the eye reads three zones — where am I
- * (topbar), where can I go (rail), what am I doing (pane) — without any of them
- * needing a shadow.
+ * The active row carries three channels, none of them colour alone:
+ * `aria-current="page"`, a solid marker bar, and a muted fill. It is
+ * deliberately not a primary fill — the action colour stays reserved for the
+ * buttons on the page, so "this is where you are" can never be misread as
+ * "this does something".
  */
 export function AdminShell({ children, actorName, newEnquiryCount }: AdminShellProps) {
   const pathname = usePathname();
-  const [mobileOpened, { toggle: toggleMobile, close: closeMobile }] = useDisclosure(false);
-  const [catalogueOpened, setCatalogueOpened] = useState(pathname.startsWith('/admin/catalogue'));
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [catalogueOpen, setCatalogueOpen] = useState(pathname.startsWith('/admin/catalogue'));
 
   const catalogueActive = pathname.startsWith('/admin/catalogue');
-  const catalogueCollapsedActive = catalogueActive && !catalogueOpened;
 
   const renderItem = (item: NavItem) => {
     const active = isActivePath(pathname, item.href);
+    const Icon = item.icon;
+
     return (
-      <NavLink
-        key={item.href}
-        component={Link}
-        href={item.href}
-        leftSection={item.icon}
-        active={active}
-        aria-current={active ? 'page' : undefined}
-        onClick={closeMobile}
-        className={navClasses(active)}
-        label={navLabel(item.label, active)}
-        rightSection={
-          item.badge === 'inbox' && newEnquiryCount !== null && newEnquiryCount > 0 ? (
-            <Badge
-              size="sm"
-              radius="xl"
-              variant="filled"
-              color="brand"
-              className={classes.navInboxBadge}
-              aria-label={`${newEnquiryCount} new`}
-            >
+      <li key={item.href}>
+        <Link
+          href={item.href}
+          aria-current={active ? 'page' : undefined}
+          onClick={() => setMobileOpen(false)}
+          className={cn(
+            'group relative flex items-center gap-2.5 rounded-sm py-2 pr-2 pl-3 text-sm transition-colors',
+            active
+              ? 'bg-muted font-medium text-foreground'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+          )}
+        >
+          <span
+            aria-hidden
+            className={cn(
+              'absolute inset-y-1 left-0 w-0.5',
+              active ? 'bg-accent' : 'bg-transparent',
+            )}
+          />
+          <Icon className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">{item.label}</span>
+          {item.badge === 'inbox' && newEnquiryCount !== null && newEnquiryCount > 0 ? (
+            <Badge variant="accent" className="ml-auto" aria-label={`${newEnquiryCount} new`}>
               {newEnquiryCount}
             </Badge>
-          ) : undefined
-        }
-      />
+          ) : null}
+        </Link>
+      </li>
     );
   };
 
-  return (
-    <AppShell
-      header={{ height: HEADER_HEIGHT }}
-      navbar={{
-        width: NAVBAR_WIDTH,
-        breakpoint: 'sm',
-        collapsed: { mobile: !mobileOpened },
-      }}
-      padding="md"
-    >
-      <AppShell.Header className={classes.header}>
-        <Group h="100%" justify="space-between" wrap="nowrap" className={classes.headerInner}>
-          <Group gap="sm" wrap="nowrap" className={classes.headerBrand}>
-            <Burger
-              opened={mobileOpened}
-              onClick={toggleMobile}
-              hiddenFrom="sm"
-              size="sm"
-              aria-label="Toggle admin navigation"
-            />
-            <BrandMark size="sm" />
-            <Text component="span" className={classes.headerDivider} aria-hidden>
-              /
-            </Text>
-            <Text component="span" className={classes.headerRole}>
-              Admin
-            </Text>
-          </Group>
+  const nav = (
+    <nav aria-label="Admin sections" className="flex flex-col gap-6 px-3 py-4">
+      <ul className="flex flex-col gap-0.5">{PRIMARY_NAV.map(renderItem)}</ul>
 
-          <Group wrap="nowrap" className={classes.headerRight}>
-            <div className={classes.actor}>
-              <Text component="span" className={classes.actorLabel}>
-                Signed in
-              </Text>
-              <Text component="span" title={actorName} className={classes.actorName}>
-                {actorName}
-              </Text>
-            </div>
-            <Link href="/" className={classes.publicLink}>
-              <IconExternalLink size={13} stroke={1.5} aria-hidden />
+      <div>
+        <button
+          type="button"
+          onClick={() => setCatalogueOpen((open) => !open)}
+          aria-expanded={catalogueOpen}
+          className={cn(
+            'flex w-full items-center gap-2.5 rounded-sm py-2 pr-2 pl-3 text-sm transition-colors',
+            catalogueActive && !catalogueOpen
+              ? 'bg-muted font-medium text-foreground'
+              : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground',
+          )}
+        >
+          <Tags className="size-4 shrink-0" aria-hidden />
+          <span className="truncate">Catalogue</span>
+          <ChevronDown
+            className={cn('ml-auto size-3.5 transition-transform', catalogueOpen && 'rotate-180')}
+            aria-hidden
+          />
+        </button>
+        {catalogueOpen ? (
+          <ul className="mt-0.5 ml-3 flex flex-col gap-0.5 border-l border-border pl-2">
+            {CATALOGUE_NAV.map(renderItem)}
+          </ul>
+        ) : null}
+      </div>
+
+      <div>
+        <p className="mb-1 px-3 font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">
+          Compliance
+        </p>
+        <ul className="flex flex-col gap-0.5">{COMPLIANCE_NAV.map(renderItem)}</ul>
+      </div>
+    </nav>
+  );
+
+  return (
+    <div className="min-h-dvh bg-background text-foreground">
+      <header className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-3 border-b border-border bg-background px-4 lg:px-6">
+        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <SheetTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="lg:hidden"
+              aria-label="Open admin menu"
+            >
+              <Menu className="size-5" />
+            </Button>
+          </SheetTrigger>
+          <SheetContent side="left" className="w-[min(88vw,300px)] gap-0 p-0">
+            <SheetHeader className="border-b border-border px-4 py-3">
+              <SheetTitle className="font-serif text-lg">Admin</SheetTitle>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto">{nav}</div>
+          </SheetContent>
+        </Sheet>
+
+        <Link
+          href="/admin"
+          className="flex items-center gap-2"
+          aria-label="Life Events admin — home"
+        >
+          <span className="size-2.5 bg-accent" aria-hidden />
+          <span className="font-serif text-lg leading-none tracking-[-0.02em]">Life Events</span>
+        </Link>
+        <span className="text-subtle" aria-hidden>
+          /
+        </span>
+        <span className="font-mono text-[10px] tracking-[0.14em] text-muted-foreground uppercase">
+          Admin
+        </span>
+
+        <div className="ml-auto flex items-center gap-2">
+          <div className="hidden items-baseline gap-1.5 sm:flex">
+            <span className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">
+              Signed in
+            </span>
+            <span className="max-w-40 truncate text-xs font-medium" title={actorName}>
+              {actorName}
+            </span>
+          </div>
+          <Button asChild variant="ghost" size="sm" className="hidden md:inline-flex">
+            <Link href="/">
+              <ExternalLink className="size-3.5" aria-hidden />
               View public site
             </Link>
-            <ThemeToggle size="sm" />
-          </Group>
-        </Group>
-      </AppShell.Header>
+          </Button>
+          <ThemeToggle />
+        </div>
+      </header>
 
-      <AppShell.Navbar className={classes.navbar}>
-        <AppShell.Section grow component={ScrollArea} type="hover" offsetScrollbars>
-          <nav aria-label="Admin sections" className={classes.navSections}>
-            <Stack gap={2}>{PRIMARY_NAV.map(renderItem)}</Stack>
+      <aside className="fixed inset-y-14 left-0 z-30 hidden w-60 overflow-y-auto border-r border-border bg-muted/30 lg:block">
+        {nav}
+      </aside>
 
-            <p className={classes.navGroupLabel}>Catalogue</p>
-
-            <NavLink
-              component="button"
-              type="button"
-              leftSection={<IconTags size={18} stroke={1.5} />}
-              opened={catalogueOpened}
-              onChange={() => setCatalogueOpened((open) => !open)}
-              active={catalogueCollapsedActive}
-              className={navClasses(catalogueCollapsedActive, true)}
-              label={navLabel('Catalogue', catalogueCollapsedActive)}
-            />
-
-            <Stack gap={0} className={classes.navChildren}>
-              {CATALOGUE_NAV.map(renderItem)}
-            </Stack>
-
-            <p className={classes.navGroupLabel}>Compliance</p>
-            <Stack gap={2}>
-              {renderItem({
-                href: '/admin/audit',
-                label: 'Audit log',
-                icon: <IconShieldCheck size={18} stroke={1.5} />,
-              })}
-            </Stack>
-          </nav>
-        </AppShell.Section>
-      </AppShell.Navbar>
-
-      <AppShell.Main className={classes.main}>
-        <div className={classes.mainInner}>{children}</div>
-      </AppShell.Main>
+      <main className="pt-14 lg:pl-60">
+        <div className="mx-auto max-w-[1400px] px-4 py-6 lg:px-8">{children}</div>
+      </main>
 
       {/* Lives in the shell, so one tour can cross admin routes without unmounting. */}
       <TourHost />
-    </AppShell>
+    </div>
   );
 }

@@ -11,6 +11,13 @@
  */
 module.exports = {
   plugins: {
+    /*
+     * Tailwind v4 runs alongside the Mantine preset during the UI migration.
+     * It owns `@import "tailwindcss"`, `@theme` and the utility layer; the
+     * Mantine preset keeps compiling the `*.module.css` files that have not
+     * been migrated yet. Remove this entry once the last Mantine module is gone.
+     */
+    '@tailwindcss/postcss': {},
     'postcss-preset-mantine': {},
     'postcss-simple-vars': {
       variables: {

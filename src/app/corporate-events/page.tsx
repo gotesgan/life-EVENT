@@ -1,21 +1,18 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import Link from '@/components/ui/ClientLink';
-import { SimpleGrid } from '@mantine/core';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { PageSection } from '@/components/layout/PageSection';
-import { CategoryCard } from '@/components/listing/CategoryCard';
-import { ListingGrid } from '@/components/listing/ListingGrid';
-import { ListingResultsSkeleton } from '@/components/listing/ListingResultsSkeleton';
-import { Container } from '@/components/ui/Container';
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Surface } from '@/components/ui/Surface';
+import { SectionHeading } from '@/components/ui/SectionHeading';
+import { SiteShell } from '@/components/site/site-shell';
+import { VenueCard } from '@/components/site/venue-card';
 import { getRevealedSlugs, publicListingCards } from '@/lib/listing-privacy';
 import { searchQuerySchema } from '@/lib/validation/search';
 import { listCategories } from '@/server/services/catalog.service';
 import { searchPublicListings } from '@/server/services/search.service';
-import classes from './page.module.css';
 
 export const metadata: Metadata = {
   title: 'Corporate events — venues, catering, AV and offsites',
@@ -58,23 +55,38 @@ async function CorporateCategories() {
   const bySlug = new Map(flattened.map((category) => [category.slug, category]));
 
   return (
-    <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="sm">
+    <ul className="grid border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4">
       {CORPORATE_CATEGORY_SLUGS.map((slug) => {
         const category = bySlug.get(slug);
         if (!category) return null;
         return (
-          <CategoryCard
-            key={category.id}
-            slug={category.slug}
-            name={category.name}
-            listingCount={category.listingCount}
-            shortDescription={category.shortDescription}
-            imageUrl={category.heroImageUrl}
-            href={`/vendors?category=${encodeURIComponent(category.slug)}`}
-          />
+          <li key={category.id} className="border-r border-b border-border bg-background">
+            <Link
+              href={`/vendors?category=${encodeURIComponent(category.slug)}`}
+              className="group flex h-full flex-col justify-between gap-6 p-5 transition-colors hover:bg-muted/60"
+            >
+              <div>
+                <p className="font-mono text-[9px] tracking-[0.12em] text-subtle uppercase">
+                  {category.listingCount} {category.listingCount === 1 ? 'listing' : 'listings'}
+                </p>
+                <h3 className="mt-2 font-serif text-xl leading-tight tracking-[-0.015em]">
+                  {category.name}
+                </h3>
+                {category.shortDescription ? (
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                    {category.shortDescription}
+                  </p>
+                ) : null}
+              </div>
+              <ArrowUpRight
+                className="size-4 text-subtle transition-colors group-hover:text-accent-strong"
+                aria-hidden
+              />
+            </Link>
+          </li>
         );
       })}
-    </SimpleGrid>
+    </ul>
   );
 }
 
@@ -85,9 +97,6 @@ async function CorporateListings() {
     query: searchQuerySchema.parse({
       category: 'corporate-events',
       page: 1,
-      // Four fills exactly one row of the hub's grid; the "all corporate
-      // suppliers" action is the path to the rest, so the section never ends on
-      // a stranded single card.
       pageSize: 4,
       sort: 'recommended',
     }),
@@ -99,78 +108,110 @@ async function CorporateListings() {
 
   if (cards.length === 0) {
     return (
-      <Surface tone="muted" padding="lg">
-        <p className={classes.empty}>
-          No corporate listings are published yet. New suppliers are being added — the team can be
-          reached from <Link href="/contact">the contact page</Link>.
-        </p>
-      </Surface>
+      <div className="border border-border bg-muted/40 p-6 text-sm text-muted-foreground">
+        No corporate listings are published yet. New suppliers are being added — the team can be
+        reached from{' '}
+        <Link href="/contact" className="text-foreground underline underline-offset-4">
+          the contact page
+        </Link>
+        .
+      </div>
     );
   }
 
-  return <ListingGrid listings={cards} label="Corporate event suppliers" />;
+  return (
+    <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      {cards.map((listing, index) => (
+        <li key={listing.id}>
+          <VenueCard listing={listing} priority={index === 0} />
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 export default function CorporateEventsPage() {
   return (
     <SiteShell>
-      <Container>
+      <div className="mx-auto max-w-[1440px] px-4 py-10 lg:px-6">
         <PageHeader
+          eyebrow="For work, not just weddings"
           title="Corporate events"
           description="Conference venues, AV production, corporate catering and team offsites — with the prices and capacity each supplier publishes. Names unlock when you enquire."
           breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Corporate events' }]}
         />
 
-        <div className="surface--editorial">
-          <PageSection
+        <section className="mt-10">
+          <SectionHeading
             id="corporate-categories"
             title="What you need for a corporate event"
             action={
-              <Link className={classes.browseAll} href="/vendors?category=corporate-events">
+              <Link
+                href="/vendors?category=corporate-events"
+                className="inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"
+              >
                 Browse all corporate suppliers
+                <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             }
-          >
+          />
+          <div className="mt-4">
             <Suspense
               fallback={
-                <SimpleGrid cols={{ base: 1, xs: 2, md: 4 }} spacing="sm">
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                   {Array.from({ length: 4 }, (_, index) => (
-                    <div key={index} className={classes.skeletonTile} />
+                    <Skeleton key={index} className="h-36 rounded-none" />
                   ))}
-                </SimpleGrid>
+                </div>
               }
             >
               <CorporateCategories />
             </Suspense>
-          </PageSection>
+          </div>
+        </section>
 
-          <PageSection
+        <section className="mt-12">
+          <SectionHeading
             id="corporate-listings"
             title="Corporate suppliers"
             description="Every published corporate listing. Filter by city, budget and capacity on the full results page."
             action={
-              <Link className={classes.browseAll} href="/vendors?category=corporate-events">
+              <Link
+                href="/vendors?category=corporate-events"
+                className="inline-flex items-center gap-1 text-xs font-medium underline-offset-4 hover:underline"
+              >
                 All corporate suppliers
+                <ArrowRight className="size-3.5" aria-hidden />
               </Link>
             }
-          >
-            <Suspense fallback={<ListingResultsSkeleton count={4} />}>
+          />
+          <div className="mt-4">
+            <Suspense
+              fallback={
+                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+                  {Array.from({ length: 4 }, (_, index) => (
+                    <Skeleton key={index} className="aspect-[4/3] rounded-none" />
+                  ))}
+                </div>
+              }
+            >
               <CorporateListings />
             </Suspense>
-          </PageSection>
+          </div>
+        </section>
 
-          <PageSection id="corporate-how" title="How a corporate enquiry works">
-            <SimpleGrid cols={{ base: 1, md: 3 }} spacing="md">
-              {WHY.map((item) => (
-                <Surface key={item.title} tone="raised" padding="md">
-                  <h3 className={classes.whyTitle}>{item.title}</h3>
-                  <p className={classes.whyBody}>{item.body}</p>
-                </Surface>
-              ))}
-            </SimpleGrid>
-          </PageSection>
-        </div>
-      </Container>
+        <section className="mt-12">
+          <SectionHeading id="corporate-how" title="How a corporate enquiry works" />
+          <ul className="mt-4 grid gap-px border border-border bg-border md:grid-cols-3">
+            {WHY.map((item) => (
+              <li key={item.title} className="bg-background p-6">
+                <h3 className="font-serif text-xl tracking-[-0.015em]">{item.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
     </SiteShell>
   );
 }

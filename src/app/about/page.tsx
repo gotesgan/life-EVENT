@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageSection } from '@/components/layout/PageSection';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { Container, PageHeader, Prose, Surface } from '@/components/ui';
+import { SiteShell } from '@/components/site/site-shell';
+import { PageHeader, Prose, Surface } from '@/components/ui';
 
 export const metadata: Metadata = {
   title: 'About Life Events',
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AboutPage() {
   return (
     <SiteShell>
-      <Container size="prose" className="surface--editorial">
+      <div className="mx-auto max-w-3xl px-4 py-10 lg:px-6">
         <PageHeader
           title="What Life Events is for"
           description="Finding a wedding or event business should not mean calling ten numbers to learn ten prices."
@@ -107,7 +107,7 @@ export default function AboutPage() {
             </p>
           </Prose>
         </PageSection>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

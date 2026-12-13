@@ -1,18 +1,13 @@
 import type { ReactNode } from 'react';
-import { Badge } from '@mantine/core';
-import { cx } from './cx';
-import classes from './StatusBadge.module.css';
+
+import { cn } from '@/lib/utils';
 
 /**
- * Semantic tones, not colour names. Every tone resolves to a token pair
- * (`--app-<tone>` and `--app-<tone>-soft`) so a page never names a hue.
+ * Semantic tones, not colour names. Every tone resolves to a token pair so a
+ * page never names a hue.
  *
- * `info` is an alias of `brand`: the palette is six ramps by design and contains
- * one action colour, so inventing a second hue for a single badge would break the
- * system. An
- * informational state that must be visually distinct from brand should use
- * `accent` or `neutral` — but those carry different meaning, so prefer rewording
- * the status over recolouring it.
+ * `info` is an alias of `brand`: the palette contains one action colour, so
+ * inventing a second hue for a single badge would break the system.
  */
 export type StatusTone = 'neutral' | 'brand' | 'accent' | 'success' | 'warning' | 'danger' | 'info';
 
@@ -29,13 +24,41 @@ export interface StatusBadgeProps {
   className?: string;
 }
 
+const SOLID: Record<StatusTone, string> = {
+  neutral: 'bg-muted-foreground text-background',
+  brand: 'bg-foreground text-background',
+  accent: 'bg-accent text-accent-foreground',
+  success: 'bg-emerald-700 text-white',
+  warning: 'bg-amber-500 text-black',
+  danger: 'bg-destructive text-destructive-foreground',
+  info: 'bg-foreground text-background',
+};
+
+const SOFT: Record<StatusTone, string> = {
+  neutral: 'bg-muted text-muted-foreground',
+  brand: 'bg-foreground/10 text-foreground',
+  accent: 'bg-accent/15 text-accent-strong',
+  success: 'bg-emerald-50 text-emerald-800',
+  warning: 'bg-amber-50 text-amber-800',
+  danger: 'bg-destructive/10 text-destructive',
+  info: 'bg-foreground/10 text-foreground',
+};
+
+const OUTLINE: Record<StatusTone, string> = {
+  neutral: 'border-border text-muted-foreground',
+  brand: 'border-foreground/30 text-foreground',
+  accent: 'border-accent/40 text-accent-strong',
+  success: 'border-emerald-300 text-emerald-800',
+  warning: 'border-amber-300 text-amber-800',
+  danger: 'border-destructive/40 text-destructive',
+  info: 'border-foreground/30 text-foreground',
+};
+
 /**
  * A typed status pill.
  *
- * Built on Mantine's `Badge` with `unstyled` so the DOM, polymorphic `component`
- * prop and ref forwarding stay Mantine's, while colour comes only from app
- * tokens. Colour is never the sole carrier of meaning — pass `dot` when the
- * status matters without its label.
+ * Colour is never the sole carrier of meaning — pass `dot` when the status
+ * matters without its label.
  */
 export function StatusBadge({
   children,
@@ -45,14 +68,19 @@ export function StatusBadge({
   dot = false,
   className,
 }: StatusBadgeProps) {
+  const palette = variant === 'solid' ? SOLID : variant === 'outline' ? OUTLINE : SOFT;
+
   return (
-    <Badge
-      unstyled
-      component="span"
-      className={cx(classes.badge, classes[tone], classes[variant], classes[size], className)}
-      leftSection={dot ? <span aria-hidden className={classes.dot} /> : undefined}
+    <span
+      className={cn(
+        'inline-flex items-center gap-1.5 border border-transparent font-mono font-medium tracking-[0.08em] whitespace-nowrap uppercase',
+        size === 'sm' ? 'px-2 py-0.5 text-[9px]' : 'px-2.5 py-1 text-[10px]',
+        palette[tone],
+        className,
+      )}
     >
+      {dot ? <span aria-hidden className="size-1.5 rounded-full bg-current" /> : null}
       {children}
-    </Badge>
+    </span>
   );
 }

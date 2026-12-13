@@ -1,7 +1,10 @@
 import type { Metadata } from 'next';
-import Link from '@/components/ui/ClientLink';
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Button } from '@mantine/core';
+import { Send } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { PageHeader } from '@/components/ui/PageHeader';
 import { AccountNav } from '@/components/account/AccountNav';
 import { EnquiryStatusBadge } from '@/components/account/EnquiryStatusBadge';
 import {
@@ -9,13 +12,11 @@ import {
   EnquiryStatusFilters,
   isFilterableStatus,
 } from '@/components/account/EnquiryFilters';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { ClientLink, Container, EmptyState, PageHeader, Surface } from '@/components/ui';
+import { SiteShell } from '@/components/site/site-shell';
 import { getCurrentActor } from '@/lib/auth/actor';
 import { buildQuery, clearAllFilters, setPage, type QueryParams } from '@/lib/filter-state';
 import { formatDate, pluralise } from '@/lib/format';
 import { listCustomerEnquiries } from '@/server/services/enquiry.service';
-import classes from '../account.module.css';
 
 export const instant = false;
 
@@ -87,120 +88,118 @@ export default async function AccountEnquiriesPage({
 
   return (
     <SiteShell>
-      <Container>
+      <div className="mx-auto max-w-[1200px] px-4 py-10 lg:px-6">
         <PageHeader
+          eyebrow="Your account"
           title="My enquiries"
           description="Every enquiry this account has sent, most recent first. Each one shows its current stage and the businesses it went to."
         />
 
         <AccountNav active="enquiries" />
 
-        {/* A list of comparable rows, so it runs at the denser register. */}
-        <div className="surface--dense">
-          <EnquiryStatusFilters params={params} active={status} />
+        <EnquiryStatusFilters params={params} active={status} />
 
-          {result.data.length === 0 ? (
-            <Surface padding="lg">
-              {hasFilters ? (
-                <EmptyState
-                  title="No enquiries with that status"
-                  description="Nothing on this account is at that stage right now. That is a filter result, not a problem with your account."
-                  primaryAction={
-                    <Button component={ClientLink} href={clearHref}>
-                      Show every enquiry
-                    </Button>
-                  }
-                />
-              ) : (
-                <EmptyState
-                  title="You have not sent an enquiry yet"
-                  description="Pick the businesses you are interested in, describe your event once, and follow every reply from here."
-                  primaryAction={
-                    <Button component={ClientLink} href="/vendors">
-                      Browse vendors
-                    </Button>
-                  }
-                  secondaryAction={
-                    <Button component={ClientLink} href="/categories" variant="default">
-                      Browse categories
-                    </Button>
-                  }
-                />
-              )}
-            </Surface>
-          ) : (
-            <>
-              <p className={classes.resultsMeta}>
-                {`Showing ${firstShown}–${lastShown} of ${pagination.totalItems} ${pluralise(
-                  pagination.totalItems,
-                  'enquiry',
-                  'enquiries',
-                )}${hasFilters ? ' at this stage' : ''}`}
-              </p>
+        {result.data.length === 0 ? (
+          <div className="mt-6 border border-border bg-card p-10 text-center">
+            <Send className="mx-auto size-5 text-subtle" aria-hidden />
+            {hasFilters ? (
+              <>
+                <p className="mt-3 font-serif text-2xl">No enquiries with that status</p>
+                <p className="mx-auto mt-2 max-w-[52ch] text-sm text-muted-foreground">
+                  Nothing on this account is at that stage right now. That is a filter result, not a
+                  problem with your account.
+                </p>
+                <Button asChild className="mt-4">
+                  <Link href={clearHref}>Show every enquiry</Link>
+                </Button>
+              </>
+            ) : (
+              <>
+                <p className="mt-3 font-serif text-2xl">You have not sent an enquiry yet</p>
+                <p className="mx-auto mt-2 max-w-[52ch] text-sm text-muted-foreground">
+                  Pick the businesses you are interested in, describe your event once, and follow
+                  every reply from here.
+                </p>
+                <div className="mt-4 flex flex-wrap justify-center gap-2">
+                  <Button asChild>
+                    <Link href="/vendors">Browse venues</Link>
+                  </Button>
+                  <Button asChild variant="outline">
+                    <Link href="/categories">Browse categories</Link>
+                  </Button>
+                </div>
+              </>
+            )}
+          </div>
+        ) : (
+          <>
+            <p className="mt-6 text-xs text-muted-foreground">
+              {`Showing ${firstShown}–${lastShown} of ${pagination.totalItems} ${pluralise(
+                pagination.totalItems,
+                'enquiry',
+                'enquiries',
+              )}${hasFilters ? ' at this stage' : ''}`}
+            </p>
 
-              <ul className={classes.list}>
-                {result.data.map((enquiry) => (
-                  <li key={enquiry.referenceCode} className={classes.item}>
-                    <div className={classes.itemHeader}>
-                      <p className={classes.itemTitle}>
-                        <Link
-                          className={classes.itemLink}
-                          href={`/account/enquiries/${encodeURIComponent(enquiry.referenceCode)}`}
-                        >
-                          {enquiry.referenceCode}
-                        </Link>
-                      </p>
-                      <EnquiryStatusBadge status={enquiry.status} label={enquiry.statusLabel} />
-                    </div>
+            <ul className="mt-3 divide-y divide-border border-y border-border">
+              {result.data.map((enquiry) => (
+                <li key={enquiry.referenceCode} className="py-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      href={`/account/enquiries/${encodeURIComponent(enquiry.referenceCode)}`}
+                      className="font-mono text-sm font-medium underline-offset-4 hover:underline"
+                    >
+                      {enquiry.referenceCode}
+                    </Link>
+                    <EnquiryStatusBadge status={enquiry.status} label={enquiry.statusLabel} />
+                  </div>
 
-                    <p className={classes.itemMeta}>
-                      Sent {formatDate(enquiry.createdAt) ?? 'on an unknown date'} ·{' '}
-                      {enquiry.listings.length}{' '}
-                      {enquiry.listings.length === 1 ? 'business' : 'businesses'}:{' '}
-                      <span className={classes.itemBusinesses}>
-                        {enquiry.listings.map((listing) => listing.name).join(', ')}
-                      </span>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Sent {formatDate(enquiry.createdAt) ?? 'on an unknown date'} ·{' '}
+                    {enquiry.listings.length}{' '}
+                    {enquiry.listings.length === 1 ? 'business' : 'businesses'}:{' '}
+                    {enquiry.listings.map((listing) => listing.name).join(', ')}
+                  </p>
+
+                  {enquiry.eventDate ? (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Event on {formatDate(enquiry.eventDate) ?? 'an unknown date'}
+                      {enquiry.eventDateFlexible ? ' (flexible)' : ''}
+                      {enquiry.eventTypeName ? ` · ${enquiry.eventTypeName}` : ''}
                     </p>
+                  ) : null}
 
-                    {enquiry.eventDate ? (
-                      <p className={classes.itemMeta}>
-                        Event on {formatDate(enquiry.eventDate) ?? 'an unknown date'}
-                        {enquiry.eventDateFlexible ? ' (flexible)' : ''}
-                        {enquiry.eventTypeName ? ` · ${enquiry.eventTypeName}` : ''}
-                      </p>
-                    ) : null}
+                  <p className="mt-2 max-w-[80ch] text-sm leading-relaxed text-muted-foreground">
+                    {enquiry.statusDescription}
+                  </p>
 
-                    <p className={classes.itemDescription}>{enquiry.statusDescription}</p>
-
-                    <div className={classes.actionsSpaced}>
-                      <Button
-                        component={ClientLink}
+                  <div className="mt-3">
+                    <Button asChild variant="outline" size="sm">
+                      <Link
                         href={`/account/enquiries/${encodeURIComponent(enquiry.referenceCode)}`}
-                        variant="default"
-                        size="sm"
                       >
                         View enquiry
-                      </Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </>
-          )}
+                      </Link>
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
 
-          <EnquiryPagination
-            params={params}
-            page={pagination.page}
-            totalPages={pagination.totalPages}
-          />
-        </div>
+        <EnquiryPagination
+          params={params}
+          page={pagination.page}
+          totalPages={pagination.totalPages}
+        />
 
-        <div className={classes.actionsSpaced}>
-          <Button component={ClientLink} href="/vendors" variant="subtle" size="sm">
-            Send another enquiry
+        <div className="mt-6">
+          <Button asChild variant="ghost" size="sm">
+            <Link href="/vendors">Send another enquiry</Link>
           </Button>
         </div>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

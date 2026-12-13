@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
-import { cx } from './cx';
-import classes from './EmptyState.module.css';
+
+import { cn } from '@/lib/utils';
 
 export interface EmptyStateProps {
-  /** Icon slot. Rendered inside a tinted well; pass a 1.5px-stroke Tabler icon. */
+  /** Icon slot. Rendered inside a tinted well; pass a 1.5px-stroke icon. */
   icon?: ReactNode;
   title: string;
   description?: ReactNode;
@@ -39,18 +39,29 @@ export function EmptyState({
   const hasActions = Boolean(primaryAction || secondaryAction);
 
   return (
-    <div className={cx(classes.root, classes[size], className)}>
+    <div
+      className={cn(
+        'flex flex-col items-center text-center',
+        size === 'sm' ? 'gap-2 py-6' : 'gap-3 py-10',
+        className,
+      )}
+    >
       {icon ? (
-        <span aria-hidden className={classes.iconWell}>
+        <span
+          aria-hidden
+          className="flex size-10 items-center justify-center border border-border bg-muted text-muted-foreground"
+        >
           {icon}
         </span>
       ) : null}
 
-      <TitleTag className={classes.title}>{title}</TitleTag>
-      {description ? <p className={classes.description}>{description}</p> : null}
+      <TitleTag className="font-serif text-xl leading-tight tracking-[-0.015em]">{title}</TitleTag>
+      {description ? (
+        <p className="max-w-[52ch] text-sm leading-relaxed text-muted-foreground">{description}</p>
+      ) : null}
 
       {hasActions ? (
-        <div className={classes.actions}>
+        <div className="mt-2 flex flex-wrap justify-center gap-2">
           {primaryAction}
           {secondaryAction}
         </div>

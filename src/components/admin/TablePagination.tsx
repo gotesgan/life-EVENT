@@ -1,8 +1,9 @@
 'use client';
 
-import { Pagination, Text } from '@mantine/core';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
 import { useUrlFilters, type UrlParams } from './use-url-filters';
-import classes from './Pagination.module.css';
 
 export interface TablePaginationProps {
   page: number;
@@ -18,15 +19,11 @@ export interface TablePaginationProps {
  * Result count plus page controls.
  *
  * Paging is a URL write like every other filter, which is what keeps the filter
- * set intact across pages and makes page 4 of a filtered list shareable. The
- * controls are Mantine's real pagination (a `nav` of buttons with generated
- * labels), so arrow keys and Enter work without re-implementing them.
+ * set intact across pages and makes page 4 of a filtered list shareable.
  *
- * The control is **controlled, not uncontrolled**: Mantine's uncontrolled
- * `Pagination` keeps the page it was clicked on, and the filter hook drops
- * `page` from the URL when it merges the patch — so the selection and the URL
- * could disagree until the server round-trip landed. Reading the active page
- * back from the same URL state the page was rendered from keeps the two in step.
+ * The control is controlled, not uncontrolled: the active page is read back from
+ * the same URL state the page was rendered from, so the selection and the URL
+ * cannot disagree until the server round-trip lands.
  *
  * When there is only one page the strip still renders its count: "Showing 1–8 of
  * 8" is useful, and a footer that sometimes disappears makes the table height
@@ -51,27 +48,78 @@ export function TablePagination({
       ? requestedPage
       : page;
 
+  const start = Math.max(1, Math.min(activePage - 2, totalPages - 4));
+  const end = Math.min(totalPages, start + 4);
+  const pages = Array.from({ length: end - start + 1 }, (_, index) => start + index);
+
   return (
-    <div className={classes.footer}>
-      <Text component="p" className={classes.count}>
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-3">
+      <p className="text-xs text-muted-foreground">
         {totalItems === 0
           ? `No ${itemLabel}`
           : `Showing ${from}–${to} of ${totalItems} ${itemLabel}`}
-      </Text>
+      </p>
 
       {totalPages > 1 ? (
-        <div className={classes.controls}>
-          <Pagination
-            value={activePage}
-            total={totalPages}
-            size="sm"
-            radius="md"
-            siblings={1}
-            boundaries={1}
-            withEdges
-            getControlProps={(control) => ({ 'aria-label': `Go to ${control} page` })}
-            onChange={(next) => navigate({ page: String(next) }, { keepPage: true })}
-          />
+        <div className="flex items-center gap-1">
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => navigate({ page: String(activePage - 1) }, { keepPage: true })}
+            disabled={activePage <= 1}
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="size-4" />
+          </Button>
+
+          {start > 1 ? (
+            <>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate({ page: '1' }, { keepPage: true })}
+              >
+                1
+              </Button>
+              {start > 2 ? <span className="px-1 text-xs text-subtle">…</span> : null}
+            </>
+          ) : null}
+
+          {pages.map((number) => (
+            <Button
+              key={number}
+              variant={number === activePage ? 'default' : 'ghost'}
+              size="sm"
+              onClick={() => navigate({ page: String(number) }, { keepPage: true })}
+              aria-current={number === activePage ? 'page' : undefined}
+              aria-label={`Go to page ${number}`}
+            >
+              {number}
+            </Button>
+          ))}
+
+          {end < totalPages ? (
+            <>
+              {end < totalPages - 1 ? <span className="px-1 text-xs text-subtle">…</span> : null}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => navigate({ page: String(totalPages) }, { keepPage: true })}
+              >
+                {totalPages}
+              </Button>
+            </>
+          ) : null}
+
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            onClick={() => navigate({ page: String(activePage + 1) }, { keepPage: true })}
+            disabled={activePage >= totalPages}
+            aria-label="Next page"
+          >
+            <ChevronRight className="size-4" />
+          </Button>
         </div>
       ) : null}
     </div>

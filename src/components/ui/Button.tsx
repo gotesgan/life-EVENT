@@ -2,8 +2,9 @@
 
 import { forwardRef, type ForwardedRef } from 'react';
 import { Button as MantineButton, type ButtonProps as MantineButtonProps } from '@mantine/core';
-import { cx } from './cx';
-import classes from './Button.module.css';
+import { Slot } from '@radix-ui/react-slot';
+
+import { cn } from '@/lib/utils';
 
 /**
  * The canonical variants. A page should name an *intent*, not a colour:
@@ -15,7 +16,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger
 /** Four steps, all on the 4px rhythm. `md` is the default 40px action height. */
 export type ButtonSize = 'xs' | 'sm' | 'md' | 'lg';
 
-export type ButtonProps = MantineButtonProps & {
+export interface ButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'color'> {
   /**
    * Canonical variant name, or any Mantine variant for backwards compatibility.
    * Mantine's names are normalised at render time, so `variant="default"` and
@@ -24,7 +25,22 @@ export type ButtonProps = MantineButtonProps & {
   variant?: ButtonVariant | (string & {});
   /** Canonical size. Mantine's `compact-*` names are normalised onto these. */
   size?: ButtonSize | (string & {});
-};
+  color?: string;
+  /** Polymorphic element, e.g. `component={Link}`. */
+  component?: React.ElementType;
+  href?: string;
+  target?: string;
+  rel?: string;
+  leftSection?: React.ReactNode;
+  rightSection?: React.ReactNode;
+  loading?: boolean;
+  fullWidth?: boolean;
+  classNames?: Record<string, string>;
+  loaderProps?: Record<string, unknown>;
+  'data-tour'?: string;
+  /** Render the single child as the button root (shadcn-style). */
+  asChild?: boolean;
+}
 
 /**
  * Why Mantine's variant names are still accepted: 90-odd call sites across the
@@ -50,8 +66,7 @@ const VARIANT_ALIAS: Record<string, ButtonVariant> = {
   link: 'link',
 };
 
-/** `red`, `danger` and `error` are the only colours a button may carry: a
- * filled button is an action, and the palette has one action colour. */
+/** `red`, `danger` and `error` are the only colours a button may carry. */
 const DANGER_COLORS = new Set(['red', 'danger', 'error', 'critical']);
 
 const SIZE_ALIAS: Record<string, ButtonSize> = {
@@ -66,11 +81,25 @@ const SIZE_ALIAS: Record<string, ButtonSize> = {
   xl: 'lg',
 };
 
+const VARIANT_CLASS: Record<ButtonVariant, string> = {
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  secondary: 'border border-input bg-background text-foreground hover:bg-muted',
+  soft: 'bg-muted text-foreground hover:bg-muted/80',
+  ghost: 'text-foreground hover:bg-muted',
+  danger: 'bg-destructive text-destructive-foreground hover:bg-destructive/90',
+  link: 'text-foreground underline-offset-4 hover:underline',
+};
+
+const SIZE_CLASS: Record<ButtonSize, string> = {
+  xs: 'h-7 px-2 text-xs',
+  sm: 'h-8 px-3 text-xs',
+  md: 'h-10 px-4 text-sm',
+  lg: 'h-12 px-6 text-base',
+};
+
 function resolveVariant(variant: string | undefined, color: unknown): ButtonVariant {
   if (typeof color === 'string' && DANGER_COLORS.has(color)) return 'danger';
   if (variant && variant in VARIANT_ALIAS) return VARIANT_ALIAS[variant];
-  // A filled button is Mantine's default, so a missing variant is the primary
-  // action here too; an unrecognised one falls back rather than rendering bare.
   return 'primary';
 }
 
@@ -79,15 +108,47 @@ function resolveSize(size: string | undefined): ButtonSize {
 }
 
 function ButtonImpl(
-  { variant, size, color, className, classNames, ...rest }: ButtonProps,
+  {
+    variant,
+    size,
+    color,
+    className,
+    classNames,
+    fullWidth,
+    asChild = false,
+    children,
+    ...rest
+  }: ButtonProps,
   ref: ForwardedRef<HTMLButtonElement>,
 ) {
   const resolvedVariant = resolveVariant(typeof variant === 'string' ? variant : undefined, color);
   const resolvedSize = resolveSize(typeof size === 'string' ? size : undefined);
 
+  const classes = cn(
+    'inline-flex items-center justify-center gap-2 rounded-sm font-medium whitespace-nowrap transition-colors outline-none',
+    'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
+    'disabled:pointer-events-none disabled:opacity-50',
+    VARIANT_CLASS[resolvedVariant],
+    SIZE_CLASS[resolvedSize],
+    fullWidth && 'w-full',
+    className,
+  );
+
+  if (asChild) {
+    return (
+      <Slot
+        ref={ref as React.Ref<HTMLElement>}
+        className={classes}
+        {...(rest as Record<string, unknown>)}
+      >
+        {children}
+      </Slot>
+    );
+  }
+
   return (
     <MantineButton
-      {...rest}
+      {...(rest as MantineButtonProps)}
       ref={ref}
       // Every visual decision is made by this library, so Mantine's own theme
       // classes must not compete with ours at equal specificity.
@@ -95,15 +156,19 @@ function ButtonImpl(
       variant={resolvedVariant}
       size={resolvedSize}
       color={undefined}
-      className={cx(classes.root, className)}
-      classNames={{
-        inner: classes.inner,
-        label: classes.label,
-        section: classes.section,
-        loader: classes.loader,
-        ...classNames,
-      }}
-    />
+      fullWidth={fullWidth}
+      className={classes}
+      classNames={
+        {
+          inner: 'flex items-center gap-2',
+          label: 'inline-flex items-center',
+          section: 'inline-flex items-center',
+          ...classNames,
+        } as MantineButtonProps['classNames']
+      }
+    >
+      {children}
+    </MantineButton>
   );
 }
 
@@ -112,15 +177,8 @@ function ButtonImpl(
  *
  * `unstyled` on Mantine's `Button` keeps the polymorphic `component` prop, the
  * `leftSection`/`rightSection` slots and the `loading` overlay, while every
- * colour, height and state comes from this library. The state set is complete
- * and identical for every variant: hover shifts the fill one step, active adds
- * a press, focus-visible draws the app ring, disabled is a muted surface, and
- * loading keeps the label's box while replacing its paint with a spinner.
+ * colour, height and state comes from Tailwind classes here.
  */
 export const Button = Object.assign(forwardRef(ButtonImpl), {
-  Group: MantineButton.Group,
-  GroupSection: MantineButton.GroupSection,
-  classes: MantineButton.classes,
-  varsResolver: MantineButton.varsResolver,
   displayName: 'Button',
-}) as unknown as typeof MantineButton;
+});

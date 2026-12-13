@@ -2,18 +2,27 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { ActionIcon, Menu, Tooltip } from '@mantine/core';
 import {
-  IconArchive,
-  IconArrowBackUp,
-  IconCheck,
-  IconDots,
-  IconExternalLink,
-  IconEyeOff,
-  IconPencil,
-  IconUpload,
-  IconX,
-} from '@tabler/icons-react';
+  Archive,
+  Check,
+  ExternalLink,
+  EyeOff,
+  MoreHorizontal,
+  Pencil,
+  RotateCcw,
+  Upload,
+  X,
+} from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/dropdown-menu';
 import { confirmAction } from './confirm';
 import { notifyError, notifySuccess, postJson } from './api';
 
@@ -88,69 +97,64 @@ export function ListingRowActions({
   const isPubliclyVisible = publicationStatus === 'PUBLISHED';
 
   return (
-    <Menu withinPortal position="bottom-end" shadow="md" radius="md">
-      <Menu.Target>
-        <Tooltip label="Listing actions" withArrow>
-          <ActionIcon
-            variant="subtle"
-            color="gray"
-            size="sm"
-            loading={busy}
-            aria-label={`Actions for ${name}`}
-          >
-            <IconDots size={16} stroke={1.5} />
-          </ActionIcon>
-        </Tooltip>
-      </Menu.Target>
-
-      <Menu.Dropdown>
-        {isPubliclyVisible ? (
-          <Menu.Item
-            component="a"
-            href={`/vendors/${slug}`}
-            target="_blank"
-            rel="noreferrer"
-            leftSection={<IconExternalLink size={15} stroke={1.5} />}
-          >
-            View on site
-          </Menu.Item>
-        ) : (
-          <Menu.Item disabled leftSection={<IconExternalLink size={15} stroke={1.5} />}>
-            No public page — not published
-          </Menu.Item>
-        )}
-        <Menu.Item
-          component="a"
-          href={`/admin/listings/${id}`}
-          leftSection={<IconPencil size={15} stroke={1.5} />}
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          disabled={busy}
+          aria-label={`Actions for ${name}`}
+          title="Listing actions"
         >
-          Edit listing
-        </Menu.Item>
+          <MoreHorizontal className="size-4" />
+        </Button>
+      </DropdownMenuTrigger>
 
-        <Menu.Divider />
+      <DropdownMenuContent align="end" className="w-56">
+        <DropdownMenuLabel>Listing</DropdownMenuLabel>
+
+        {isPubliclyVisible ? (
+          <DropdownMenuItem
+            onSelect={() => window.open(`/vendors/${slug}`, '_blank', 'noreferrer')}
+          >
+            <ExternalLink className="size-4" aria-hidden />
+            View on site
+          </DropdownMenuItem>
+        ) : (
+          <DropdownMenuItem disabled>
+            <ExternalLink className="size-4" aria-hidden />
+            No public page — not published
+          </DropdownMenuItem>
+        )}
+
+        <DropdownMenuItem onSelect={() => router.push(`/admin/listings/${id}`)}>
+          <Pencil className="size-4" aria-hidden />
+          Edit listing
+        </DropdownMenuItem>
+
+        <DropdownMenuSeparator />
 
         {isArchived ? (
-          <Menu.Item
-            leftSection={<IconArrowBackUp size={15} stroke={1.5} />}
-            onClick={() => void setPublication('restore', `"${name}" restored to draft.`)}
+          <DropdownMenuItem
+            onSelect={() => void setPublication('restore', `"${name}" restored to draft.`)}
           >
+            <RotateCcw className="size-4" aria-hidden />
             Restore to draft
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : (
           <>
             {publicationStatus !== 'PUBLISHED' ? (
-              <Menu.Item
-                leftSection={<IconUpload size={15} stroke={1.5} />}
-                onClick={() => void setPublication('publish', `"${name}" is now published.`)}
+              <DropdownMenuItem
+                onSelect={() => void setPublication('publish', `"${name}" is now published.`)}
               >
+                <Upload className="size-4" aria-hidden />
                 Publish
-              </Menu.Item>
+              </DropdownMenuItem>
             ) : null}
 
             {publicationStatus === 'PUBLISHED' ? (
-              <Menu.Item
-                leftSection={<IconEyeOff size={15} stroke={1.5} />}
-                onClick={() =>
+              <DropdownMenuItem
+                onSelect={() =>
                   confirmAction({
                     title: `Unpublish "${name}"?`,
                     body: 'The listing stops appearing in search and on its public page immediately. You can publish it again at any time.',
@@ -160,14 +164,14 @@ export function ListingRowActions({
                   })
                 }
               >
+                <EyeOff className="size-4" aria-hidden />
                 Unpublish
-              </Menu.Item>
+              </DropdownMenuItem>
             ) : null}
 
-            <Menu.Item
-              color="red"
-              leftSection={<IconArchive size={15} stroke={1.5} />}
-              onClick={() =>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() =>
                 confirmAction({
                   title: `Archive "${name}"?`,
                   body: `Archiving takes "${name}" out of the directory. Customers will not find it, and it has to be restored to draft before it can be published again.`,
@@ -176,27 +180,27 @@ export function ListingRowActions({
                 })
               }
             >
+              <Archive className="size-4" aria-hidden />
               Archive
-            </Menu.Item>
+            </DropdownMenuItem>
           </>
         )}
 
-        <Menu.Divider />
+        <DropdownMenuSeparator />
 
         {verificationStatus !== 'VERIFIED' ? (
-          <Menu.Item
-            leftSection={<IconCheck size={15} stroke={1.5} />}
-            onClick={() => void setVerification('verify', `"${name}" is marked verified.`)}
+          <DropdownMenuItem
+            onSelect={() => void setVerification('verify', `"${name}" is marked verified.`)}
           >
+            <Check className="size-4" aria-hidden />
             Mark verified
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : null}
 
         {verificationStatus !== 'REJECTED' ? (
-          <Menu.Item
-            color="red"
-            leftSection={<IconX size={15} stroke={1.5} />}
-            onClick={() =>
+          <DropdownMenuItem
+            variant="destructive"
+            onSelect={() =>
               confirmAction({
                 title: `Reject verification for "${name}"?`,
                 body: 'The listing is recorded as verification-rejected, which is a visible trust signal. Only do this when the submitted details could not be confirmed.',
@@ -206,18 +210,19 @@ export function ListingRowActions({
               })
             }
           >
+            <X className="size-4" aria-hidden />
             Reject verification
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : null}
 
         {verificationStatus !== 'UNVERIFIED' ? (
-          <Menu.Item
-            onClick={() => void setVerification('reset', `Verification for "${name}" was reset.`)}
+          <DropdownMenuItem
+            onSelect={() => void setVerification('reset', `Verification for "${name}" was reset.`)}
           >
             Reset verification
-          </Menu.Item>
+          </DropdownMenuItem>
         ) : null}
-      </Menu.Dropdown>
-    </Menu>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

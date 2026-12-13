@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
+
 import { SectionHeading } from '@/components/ui/SectionHeading';
-import { cx } from '@/components/ui/cx';
-import classes from './PageSection.module.css';
+import { cn } from '@/lib/utils';
 
 export interface PageSectionProps {
   children: ReactNode;
@@ -19,9 +19,9 @@ export interface PageSectionProps {
 /**
  * A vertically-rhythmed page section.
  *
- * Every band on every page uses this, so section spacing is decided once. When
- * a `title` is supplied the section is labelled by its own heading, which means
- * a screen-reader user can jump between bands by landmark and heading.
+ * Every band on every page uses this, so section spacing is decided once. When a
+ * `title` is supplied the section is labelled by its own heading, which means a
+ * screen-reader user can jump between bands by landmark and heading.
  */
 export function PageSection({
   children,
@@ -39,10 +39,10 @@ export function PageSection({
     <section
       id={id}
       aria-labelledby={title && headingId ? headingId : undefined}
-      className={cx(
-        classes.section,
-        spacing === 'tight' && classes.tight,
-        spacing === 'hero' && classes.hero,
+      className={cn(
+        spacing === 'normal' && 'mt-10',
+        spacing === 'tight' && 'mt-6',
+        spacing === 'hero' && 'mt-16',
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function PageSection({
           action={action}
         />
       ) : null}
-      {children}
+      <div className={title ? 'mt-4' : undefined}>{children}</div>
     </section>
   );
 }

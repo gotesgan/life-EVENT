@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import Link from '@/components/ui/ClientLink';
-import { Text } from '@mantine/core';
-import { IconPlus } from '@tabler/icons-react';
-import { Button, DataTable, EmptyState, PageHeader, TableSkeleton } from '@/components/ui';
+import { Plus } from 'lucide-react';
+import { Button, DataTable, EmptyState, PageHeader } from '@/components/ui';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import type { DataTableColumn } from '@/components/ui/DataTable';
 import { adminListListings } from '@/server/services/listing.service';
 import { adminListingQuerySchema, type AdminListingQuery } from '@/lib/validation/listing';
@@ -29,7 +29,6 @@ import {
 } from '@/components/admin/ListingCells';
 import { AdminTableRegion } from '@/components/admin/AdminTable';
 import { StatusBadge } from '@/components/ui';
-import pageClasses from '@/components/admin/AdminPage.module.css';
 
 export const metadata = { title: 'Listings' };
 
@@ -86,9 +85,7 @@ const COLUMNS: ReadonlyArray<DataTableColumn<AdminListingRow>> = [
           Featured
         </StatusBadge>
       ) : (
-        <Text size="sm" c="dimmed">
-          No
-        </Text>
+        <span className="text-sm text-muted-foreground">No</span>
       ),
   },
   {
@@ -148,17 +145,24 @@ export default async function AdminListingsPage({
         title="Listings"
         description="Every provider record in the directory. Administrators maintain these on the provider's behalf — there is no vendor login."
         actions={
-          <Button
-            component={Link}
-            href="/admin/listings/new"
-            leftSection={<IconPlus size={16} stroke={1.5} />}
-          >
-            New listing
+          <Button asChild>
+            <Link href="/admin/listings/new">
+              <Plus className="size-4" aria-hidden />
+              New listing
+            </Link>
           </Button>
         }
       />
 
-      <Suspense fallback={<TableSkeleton rows={1} columns={6} />}>
+      <Suspense
+        fallback={
+          <div className="mt-6 flex flex-col gap-2 border border-border bg-card p-4">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-8 w-full rounded-none" />
+            ))}
+          </div>
+        }
+      >
         <ListingsResult
           query={query}
           urlParams={urlParams}
@@ -197,7 +201,7 @@ async function ListingsResult({
 
   return (
     <>
-      <div className={pageClasses.toolbar}>
+      <div className="mt-4">
         <ListingsFilters
           current={urlParams}
           categoryOptions={categoryOptions}
@@ -221,16 +225,15 @@ async function ListingsResult({
               />
             ) : (
               <EmptyState
-                icon={<IconPlus size={20} stroke={1.5} />}
+                icon={<Plus className="size-5" aria-hidden />}
                 title="No listings yet"
                 description="Add the first provider record. It is saved as a draft until it has an image and a description."
                 primaryAction={
-                  <Button
-                    component={Link}
-                    href="/admin/listings/new"
-                    leftSection={<IconPlus size={16} stroke={1.5} />}
-                  >
-                    New listing
+                  <Button asChild>
+                    <Link href="/admin/listings/new">
+                      <Plus className="size-4" aria-hidden />
+                      New listing
+                    </Link>
                   </Button>
                 }
               />

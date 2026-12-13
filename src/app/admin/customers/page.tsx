@@ -1,8 +1,8 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
-import { Text } from '@mantine/core';
-import { IconUsers } from '@tabler/icons-react';
-import { DataTable, EmptyState, PageHeader, StatusBadge, TableSkeleton } from '@/components/ui';
+import { Users } from 'lucide-react';
+import { DataTable, EmptyState, PageHeader, StatusBadge } from '@/components/ui';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import type { DataTableColumn } from '@/components/ui/DataTable';
 import { getCurrentActor } from '@/lib/auth/actor';
 import { adminListCustomers } from '@/server/services/admin-enquiry.service';
@@ -23,7 +23,6 @@ import {
 } from '@/components/admin/CustomerCells';
 import type { UrlParams } from '@/components/admin/use-url-filters';
 import { AdminTableRegion } from '@/components/admin/AdminTable';
-import pageClasses from '@/components/admin/AdminPage.module.css';
 
 export const metadata = { title: 'Customers' };
 
@@ -43,7 +42,15 @@ export default async function AdminCustomersPage({
         description="Accounts that can send enquiries and track them. Moderation is limited to customer accounts; administrators are managed elsewhere."
       />
 
-      <Suspense fallback={<TableSkeleton rows={1} columns={6} />}>
+      <Suspense
+        fallback={
+          <div className="mt-6 flex flex-col gap-2 border border-border bg-card p-4">
+            {Array.from({ length: 6 }, (_, index) => (
+              <Skeleton key={index} className="h-8 w-full rounded-none" />
+            ))}
+          </div>
+        }
+      >
         <CustomersResult query={query} urlParams={urlParams} />
       </Suspense>
     </div>
@@ -119,9 +126,7 @@ async function CustomersResult({
       width: 100,
       align: 'end',
       render: (row) => (
-        <Text size="sm" className={pageClasses.tabularValue}>
-          {row._count.enquiries}
-        </Text>
+        <span className="font-mono text-sm tabular-nums">{row._count.enquiries}</span>
       ),
     },
     {
@@ -149,7 +154,7 @@ async function CustomersResult({
 
   return (
     <>
-      <div className={pageClasses.toolbar}>
+      <div className="mt-4">
         <CustomersFilters current={urlParams} resultCount={result.pagination.totalItems} />
       </div>
 
@@ -168,7 +173,7 @@ async function CustomersResult({
               />
             ) : (
               <EmptyState
-                icon={<IconUsers size={20} stroke={1.5} />}
+                icon={<Users className="size-5" aria-hidden />}
                 title="No accounts yet"
                 description="Customer accounts appear here as soon as people sign up."
               />

@@ -1,67 +1,59 @@
 import { Suspense } from 'react';
 import { connection } from 'next/server';
 import type { Metadata } from 'next';
-import Link from '@/components/ui/ClientLink';
-import { Button, Skeleton } from '@mantine/core';
-import { ActiveFilterChips } from '@/components/filters/ActiveFilterChips';
-import { FilterPanel } from '@/components/filters/FilterPanel';
-import { MobileFilterDrawer } from '@/components/filters/MobileFilterDrawer';
-import { ResultsPagination } from '@/components/filters/ResultsPagination';
-import { SearchBar } from '@/components/filters/SearchBar';
-import { SortSelect } from '@/components/filters/SortSelect';
-import { normaliseSearchParams, type RawSearchParams } from '@/components/filters/searchParams';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { ListingGrid } from '@/components/listing/ListingGrid';
-import { ListingResultsSkeleton } from '@/components/listing/ListingResultsSkeleton';
-import { Container } from '@/components/ui/Container';
-import { cx } from '@/components/ui/cx';
-import { EmptyState } from '@/components/ui/EmptyState';
-import { ErrorState } from '@/components/ui/ErrorState';
+import Link from 'next/link';
+
+import { Button } from '@/components/shadcn/button';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { SiteShell } from '@/components/site/site-shell';
+import { VenueCard } from '@/components/site/venue-card';
+import { ActiveChips } from '@/components/site/filters/active-chips';
+import { FilterPanel } from '@/components/site/filters/filter-panel';
+import { MobileFilterSheet } from '@/components/site/filters/mobile-filter-sheet';
+import { ResultsPagination } from '@/components/site/filters/pagination';
+import { SearchBar } from '@/components/site/filters/search-bar';
+import { SortSelect } from '@/components/site/filters/sort-select';
+import { normaliseSearchParams, type RawSearchParams } from '@/components/filters/searchParams';
 import { buildQuery, clearAllFilters } from '@/lib/filter-state';
 import { AppError } from '@/lib/errors';
 import { pluralise } from '@/lib/format';
 import { searchQuerySchema } from '@/lib/validation/search';
+import { getRevealedSlugs, publicListingCards } from '@/lib/listing-privacy';
 import {
   getCatalogBounds,
-  getFilterDefinitionsForCategory,
   listAmenities,
   listCategories,
   listEventTypes,
   listLocations,
 } from '@/server/services/catalog.service';
 import { searchPublicListings } from '@/server/services/search.service';
-import { getRevealedSlugs, publicListingCards } from '@/lib/listing-privacy';
-import classes from './page.module.css';
 
 export const metadata: Metadata = {
-  title: 'Browse wedding and event vendors',
+  title: 'Venues and event vendors, with published prices',
   description:
-    'Filter wedding and event vendors by category, city, event type, budget and guest count. Every listing shows the price and details the business has published.',
-  /**
-   * One canonical URL for every filter combination. Filtered result sets are
-   * deliberately excluded from the index (see `robots.ts`), so the canonical
-   * points at the unfiltered surface rather than at a facet permutation.
-   */
+    'Filter banquet halls, destination estates, lawns and hotels by city, event type, budget and guest count. Every listing shows the price the business published.',
   alternates: { canonical: '/vendors' },
 };
 
-/** Static fallback while the search streams in. Mirrors the real header boxes. */
-function SearchSkeleton() {
+function ResultsSkeleton() {
   return (
-    <div>
-      <Skeleton height={34} width="42%" radius="sm" mb="sm" />
-      <Skeleton height={16} width="60%" radius="sm" mb="xl" />
-      <ListingResultsSkeleton count={6} />
+    <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+      {Array.from({ length: 6 }, (_, index) => (
+        <div key={index} className="border border-border">
+          <Skeleton className="aspect-[4/3] rounded-none" />
+          <div className="space-y-2 p-5">
+            <Skeleton className="h-5 w-2/3" />
+            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-4 w-1/3" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }
 
 async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
-  // Request-time: results depend on the URL's filter parameters, and the search
-  // service reaches Prisma, which calls `crypto.randomUUID()` internally — an
-  // "unstable value" that `cacheComponents` refuses to evaluate while
-  // prerendering. Declaring the dependency explicitly is the documented fix.
   await connection();
 
   const normalised = normaliseSearchParams(rawParams);
@@ -69,16 +61,14 @@ async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
 
   if (!parsed.success) {
     return (
-      <div className={classes.stateBlock}>
-        <ErrorState
-          title="Those filters are not valid"
-          description="Part of the address could not be understood. Start again from the unfiltered list."
-          secondaryAction={
-            <Button component={Link} href="/vendors" variant="default">
-              Browse all vendors
-            </Button>
-          }
-        />
+      <div className="border border-border p-8 text-center">
+        <p className="font-serif text-xl">Those filters are not valid</p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Part of the address could not be understood. Start again from the unfiltered list.
+        </p>
+        <Button asChild variant="outline" className="mt-4">
+          <Link href="/vendors">Browse all venues</Link>
+        </Button>
       </div>
     );
   }
@@ -87,21 +77,16 @@ async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
 
   let result;
   try {
-    // Called directly on the server — never an HTTP round trip to our own API.
     result = await searchPublicListings({ query, rawParams, basePath: '/vendors' });
   } catch (error) {
     if (error instanceof AppError) {
       return (
-        <div className={classes.stateBlock}>
-          <ErrorState
-            title="We could not apply those filters"
-            description={error.message}
-            secondaryAction={
-              <Button component={Link} href="/vendors" variant="default">
-                Clear every filter
-              </Button>
-            }
-          />
+        <div className="border border-border p-8 text-center">
+          <p className="font-serif text-xl">We could not apply those filters</p>
+          <p className="mt-2 text-sm text-muted-foreground">{error.message}</p>
+          <Button asChild variant="outline" className="mt-4">
+            <Link href="/vendors">Clear every filter</Link>
+          </Button>
         </div>
       );
     }
@@ -116,12 +101,13 @@ async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
     getCatalogBounds(),
   ]);
 
-  // Category attribute filters only exist for the active category; with no
-  // category there are none, and no `f.` parameter can be produced.
-  const definitions = query.category ? await getFilterDefinitionsForCategory(query.category) : [];
+  // `listCategories` returns roots with their children nested. The filter
+  // needs the venue subcategories too (Banquet Halls, Hotels & Resorts, …), so
+  // flatten one level — the catalogue is two levels deep by design.
+  const flatCategories = categories.flatMap((root) => [root, ...root.children]);
 
   const facets = {
-    categories: categories.map((category) => ({
+    categories: flatCategories.map((category) => ({
       slug: category.slug,
       name: category.name,
       listingCount: category.listingCount,
@@ -139,23 +125,21 @@ async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
   const from = pagination.totalItems === 0 ? 0 : (pagination.page - 1) * pagination.pageSize + 1;
   const to = Math.min(pagination.page * pagination.pageSize, pagination.totalItems);
 
-  // Identity is masked here, on the server, so an unrevealed visitor's payload
-  // never contains a trading name (see `src/lib/listing-privacy.ts`).
   const revealed = await getRevealedSlugs();
   const cards = publicListingCards(result.cards, revealed);
 
   const clearHref = `/vendors${buildQuery(clearAllFilters(normalised, { keep: ['category'] }))}`;
 
-  const title = context.category ? context.category.name : 'Wedding and event vendors';
-  const description = context.category
-    ? `Every published ${context.category.name.toLowerCase()} listing, filtered and sorted in one place. Names unlock when you enquire.`
-    : 'Browse every published business. Names stay private until you enquire — open any listing to see its prices, capacity and facilities.';
-
   return (
     <>
       <PageHeader
-        title={title}
-        description={description}
+        eyebrow="The directory"
+        title={context.category ? context.category.name : 'Venues and event vendors'}
+        description={
+          context.category
+            ? `Every published ${context.category.name.toLowerCase()} listing, filtered and sorted in one place. Names unlock when you enquire.`
+            : 'Banquet halls, destination estates, lawns and hotels — plus the photographers, caterers and planners who make the day. Every listing shows the price the business published.'
+        }
         breadcrumbs={
           context.category
             ? [
@@ -167,76 +151,85 @@ async function SearchResults({ rawParams }: { rawParams: RawSearchParams }) {
         }
       />
 
-      <div className={cx(classes.layout, 'surface--dense')}>
-        <aside className={classes.sidebar} aria-label="Filters">
-          <FilterPanel
-            facets={facets}
-            definitions={definitions}
-            categoryName={context.category?.name ?? null}
-            idPrefix="sidebar"
-            bounds={bounds}
-          />
+      <div className="mt-8 grid gap-8 lg:grid-cols-[280px_1fr]">
+        <aside aria-label="Filters" className="hidden lg:block">
+          <div className="sticky top-[calc(var(--site-header-height)+1rem)]">
+            <FilterPanel facets={facets} bounds={bounds} idPrefix="sidebar" />
+          </div>
         </aside>
 
-        <div className={classes.results}>
-          <div className={classes.controls}>
-            <SearchBar />
-            <MobileFilterDrawer
-              facets={facets}
-              definitions={definitions}
-              categoryName={context.category?.name ?? null}
-              activeFilterCount={activeFilterCount}
-              resultCount={pagination.totalItems}
-              bounds={bounds}
-            />
-            <ActiveFilterChips
-              appliedFilters={appliedFilters}
-              activeFilterCount={activeFilterCount}
-            />
+        <div>
+          <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="w-full sm:min-w-0 sm:flex-1">
+                <SearchBar />
+              </div>
+              <div className="flex items-center gap-2">
+                <MobileFilterSheet
+                  facets={facets}
+                  bounds={bounds}
+                  activeCount={activeFilterCount}
+                />
+                <SortSelect />
+              </div>
+            </div>
+
+            <ActiveChips chips={appliedFilters} clearHref={clearHref} />
           </div>
 
-          <div className={classes.header}>
-            <p className={classes.total}>
+          <div className="mt-5 flex items-baseline justify-between gap-4 border-b border-border pb-3">
+            <p className="text-xs text-muted-foreground">
               {pagination.totalItems === 0 ? (
-                'No businesses'
+                'No venues'
               ) : (
                 <>
-                  Showing <span className={classes.totalStrong}>{from}</span>–
-                  <span className={classes.totalStrong}>{to}</span> of{' '}
-                  <span className={classes.totalStrong}>{pagination.totalItems}</span>{' '}
-                  {pluralise(pagination.totalItems, 'business', 'businesses')}
+                  Showing <span className="font-medium text-foreground">{from}</span>–
+                  <span className="font-medium text-foreground">{to}</span> of{' '}
+                  <span className="font-medium text-foreground">{pagination.totalItems}</span>{' '}
+                  {pluralise(pagination.totalItems, 'venue', 'venues')}
                 </>
               )}
             </p>
-            <SortSelect value={context.sort} />
+            {activeFilterCount > 0 ? (
+              <p className="font-mono text-[10px] tracking-[0.1em] text-subtle uppercase">
+                {activeFilterCount} {activeFilterCount === 1 ? 'filter' : 'filters'} applied
+              </p>
+            ) : null}
           </div>
 
           {cards.length > 0 ? (
-            <ListingGrid listings={cards} label="Search results" />
+            <ul
+              className="mt-6 grid gap-6 sm:grid-cols-2 xl:grid-cols-3"
+              aria-label="Search results"
+            >
+              {cards.map((listing, index) => (
+                <li key={listing.id}>
+                  <VenueCard listing={listing} priority={index === 0} />
+                </li>
+              ))}
+            </ul>
           ) : (
-            <div className={classes.stateBlock}>
-              <EmptyState
-                title="No businesses match these filters"
-                description="Every filter is a real constraint, so a narrow combination can legitimately return nothing. Try widening the budget, removing the guest count, or starting from a category."
-                primaryAction={
-                  <Button component={Link} href={clearHref}>
-                    Clear all filters
-                  </Button>
-                }
-                secondaryAction={
-                  <Button component={Link} href="/categories" variant="default">
-                    Browse categories
-                  </Button>
-                }
-              />
+            <div className="mt-6 border border-border p-10 text-center">
+              <p className="font-serif text-2xl tracking-[-0.02em]">
+                No venues match these filters
+              </p>
+              <p className="mx-auto mt-2 max-w-[52ch] text-sm text-muted-foreground">
+                Every filter is a real constraint, so a narrow combination can legitimately return
+                nothing. Try widening the budget, removing the guest count, or starting from a venue
+                type.
+              </p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <Button asChild>
+                  <Link href={clearHref}>Clear all filters</Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link href="/categories">Browse categories</Link>
+                </Button>
+              </div>
             </div>
           )}
 
-          {pagination.totalPages > 1 ? (
-            <div className={classes.pagination}>
-              <ResultsPagination page={pagination.page} totalPages={pagination.totalPages} />
-            </div>
-          ) : null}
+          <ResultsPagination page={pagination.page} totalPages={pagination.totalPages} />
         </div>
       </div>
     </>
@@ -252,11 +245,18 @@ export default async function VendorsPage({
 
   return (
     <SiteShell>
-      <Container>
-        <Suspense fallback={<SearchSkeleton />}>
+      <div className="mx-auto max-w-[1440px] px-4 py-10 lg:px-6">
+        <Suspense
+          fallback={
+            <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
+              <Skeleton className="hidden h-[600px] rounded-none lg:block" />
+              <ResultsSkeleton />
+            </div>
+          }
+        >
           <SearchResults rawParams={rawParams} />
         </Suspense>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

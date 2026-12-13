@@ -1,12 +1,11 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { Skeleton, Stack } from '@mantine/core';
-import { TrackForm } from '@/components/enquiry/TrackForm';
-import { normaliseSearchParams, type RawSearchParams } from '@/components/filters/searchParams';
-import { SiteShell } from '@/components/layout/SiteShell';
-import { Container } from '@/components/ui/Container';
+
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
-import classes from './page.module.css';
+import { SiteShell } from '@/components/site/site-shell';
+import { TrackForm } from '@/components/site/enquiry/track-form';
+import { normaliseSearchParams, type RawSearchParams } from '@/components/filters/searchParams';
 
 export const metadata: Metadata = {
   title: 'Track an enquiry',
@@ -17,38 +16,35 @@ export const metadata: Metadata = {
 
 function TrackSkeleton() {
   return (
-    <Stack gap="lg" aria-hidden>
-      <Skeleton height={180} radius="md" />
-      <Skeleton height={140} radius="md" />
-    </Stack>
+    <div className="flex flex-col gap-6" aria-hidden>
+      <Skeleton className="h-64 rounded-none" />
+      <Skeleton className="h-40 rounded-none" />
+    </div>
   );
 }
 
-export default async function TrackPage({
-  searchParams,
-}: {
-  searchParams: Promise<RawSearchParams>;
-}) {
+async function TrackRoute({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   const params = normaliseSearchParams(await searchParams);
 
+  return <TrackForm initialReference={params.reference ?? ''} initialEmail={params.email ?? ''} />;
+}
+
+export default function TrackPage({ searchParams }: { searchParams: Promise<RawSearchParams> }) {
   return (
     <SiteShell>
-      <Container size="prose">
+      <div className="mx-auto max-w-3xl px-4 py-10 lg:px-6">
         <PageHeader
+          eyebrow="Your enquiry"
           title="Track an enquiry"
           description="Enter your reference code and the email you used. You do not need an account."
           breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Track an enquiry' }]}
         />
-
-        <div className={classes.content}>
+        <div className="mt-8">
           <Suspense fallback={<TrackSkeleton />}>
-            <TrackForm
-              initialReference={params.reference ?? ''}
-              initialEmail={params.email ?? ''}
-            />
+            <TrackRoute searchParams={searchParams} />
           </Suspense>
         </div>
-      </Container>
+      </div>
     </SiteShell>
   );
 }

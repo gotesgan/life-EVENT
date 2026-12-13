@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { cx } from './cx';
-import classes from './Prose.module.css';
+
+import { cn } from '@/lib/utils';
 
 export interface ProseProps {
   children: ReactNode;
@@ -15,16 +15,11 @@ export interface ProseProps {
 /**
  * Long-form copy.
  *
- * This exists so the editorial pages do not each re-invent a paragraph rhythm
- * out of Mantine `Stack` gaps, which is what produced four slightly different
- * measures on four pages that should read as one document family.
- *
  * It styles its *children* rather than offering a variant per element: a page
- * writes plain `<p>`, `<ul>`, `<strong>` and `<a>`, and the measure, the
- * leading, the list rhythm and the link treatment come from here. That keeps
- * the semantics (a real list is still a list) while the visual language stays
- * in one file. Prose never sets a heading size — headings belong to the page
- * outline and to `globals.css`.
+ * writes plain `<p>`, `<ul>`, `<strong>` and `<a>`, and the measure, the leading,
+ * the list rhythm and the link treatment come from here. That keeps the
+ * semantics (a real list is still a list) while the visual language stays in one
+ * file. Prose never sets a heading size — headings belong to the page outline.
  */
 export function Prose({
   children,
@@ -35,10 +30,16 @@ export function Prose({
 }: ProseProps) {
   return (
     <Tag
-      className={cx(
-        classes.prose,
-        size === 'secondary' && classes.secondary,
-        measure === 'wide' && classes.wide,
+      className={cn(
+        'flex flex-col gap-3 leading-relaxed text-muted-foreground',
+        size === 'body' ? 'text-sm' : 'text-xs',
+        measure === 'prose' ? 'max-w-[68ch]' : 'max-w-none',
+        '[&_p]:m-0',
+        '[&_ul]:m-0 [&_ul]:list-disc [&_ul]:pl-5',
+        '[&_ol]:m-0 [&_ol]:list-decimal [&_ol]:pl-5',
+        '[&_li]:mt-1 [&_li]:pl-0.5',
+        '[&_a]:text-foreground [&_a]:underline [&_a]:underline-offset-4',
+        '[&_strong]:font-medium [&_strong]:text-foreground',
         className,
       )}
     >

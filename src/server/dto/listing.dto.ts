@@ -28,6 +28,16 @@ export interface ListingCard {
   name: string;
   tagline: string | null;
   category: { name: string; slug: string } | null;
+  /**
+   * The venue subcategory this listing belongs to, when it has one.
+   *
+   * A listing can serve several categories (a business hotel is both a hotel
+   * and a corporate venue), and the primary category is not always the one a
+   * venues-first surface should name. This is the first category under
+   * `venues/`, so a card can say "Hotels & Resorts" rather than "Corporate
+   * Venues".
+   */
+  venueType: { name: string; slug: string } | null;
   location: { name: string; slug: string; type: string } | null;
   /** Pre-formatted so the card never has to know about price units. */
   priceLabel: string | null;

@@ -1,9 +1,11 @@
 import { Suspense } from 'react';
-import Link from '@/components/ui/ClientLink';
+import Link from 'next/link';
 import { connection } from 'next/server';
+
+import { Button } from '@/components/ui';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Skeleton } from '@/components/shadcn/skeleton';
 import { prisma } from '@/lib/db';
-import { Button, PageHeader, Surface, TableSkeleton } from '@/components/ui';
-import classes from './page.module.css';
 
 export const metadata = { title: 'Reports' };
 
@@ -22,6 +24,28 @@ const ENQUIRY_STATUSES = [
 /** Module scope keeps `Date.now()` out of the component's render path. */
 function thirtyDaysAgo(): Date {
   return new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+}
+
+function StatCard({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="border border-border bg-card p-5">
+      <p className="font-mono text-[10px] tracking-[0.14em] text-subtle uppercase">{label}</p>
+      <p className="mt-2 font-mono text-3xl leading-none font-medium tracking-[-0.03em]">{value}</p>
+    </div>
+  );
+}
+
+function StatusList({ rows }: { rows: ReadonlyArray<{ label: string; count: number }> }) {
+  return (
+    <ul className="mt-4 divide-y divide-border border-t border-border">
+      {rows.map((row) => (
+        <li key={row.label} className="flex items-center justify-between gap-3 py-2">
+          <span className="truncate text-sm capitalize">{row.label}</span>
+          <span className="font-mono text-sm tabular-nums">{row.count}</span>
+        </li>
+      ))}
+    </ul>
+  );
 }
 
 async function ReportsContent() {
@@ -71,96 +95,70 @@ async function ReportsContent() {
   );
 
   return (
-    <div className={classes.sections}>
-      <div className={classes.exportRow}>
-        <Button
-          component={Link}
-          href="/api/admin/reports/export?report=enquiries"
-          size="sm"
-          variant="default"
-        >
-          Download enquiries CSV
+    <div className="mt-8 flex flex-col gap-6">
+      <div className="flex flex-wrap gap-2">
+        <Button asChild variant="default" size="sm">
+          <Link href="/api/admin/reports/export?report=enquiries">Download enquiries CSV</Link>
         </Button>
-        <Button
-          component={Link}
-          href="/api/admin/reports/export?report=applications"
-          size="sm"
-          variant="default"
-        >
-          Download applications CSV
+        <Button asChild variant="default" size="sm">
+          <Link href="/api/admin/reports/export?report=applications">
+            Download applications CSV
+          </Link>
         </Button>
       </div>
 
-      <div className={classes.cards}>
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <p className={classes.cardLabel}>Enquiries, last 30 days</p>
-          <p className={classes.cardValue}>{enquiriesLast30}</p>
-        </Surface>
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <p className={classes.cardLabel}>Vendor applications, last 30 days</p>
-          <p className={classes.cardValue}>{recentApplications}</p>
-        </Surface>
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <p className={classes.cardLabel}>Failed emails</p>
-          <p className={classes.cardValue}>{emailFailures}</p>
-        </Surface>
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <p className={classes.cardLabel}>Failed Meta events</p>
-          <p className={classes.cardValue}>{metaFailures}</p>
-        </Surface>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard label="Enquiries, last 30 days" value={enquiriesLast30} />
+        <StatCard label="Vendor applications, last 30 days" value={recentApplications} />
+        <StatCard label="Failed emails" value={emailFailures} />
+        <StatCard label="Failed Meta events" value={metaFailures} />
       </div>
 
-      <div className={classes.columns}>
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <h2 className={classes.cardTitle}>Enquiries by status</h2>
-          <ul className={classes.statusList}>
-            {ENQUIRY_STATUSES.map((status) => (
-              <li key={status} className={classes.statusRow}>
-                <span className={classes.statusLabel}>
-                  {status.toLowerCase().replace(/_/g, ' ')}
-                </span>
-                <span className={classes.statusCount}>{statusCounts.get(status) ?? 0}</span>
-              </li>
-            ))}
-          </ul>
-        </Surface>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <section className="border border-border bg-card p-5">
+          <h2 className="font-serif text-xl tracking-[-0.015em]">Enquiries by status</h2>
+          <StatusList
+            rows={ENQUIRY_STATUSES.map((status) => ({
+              label: status.toLowerCase().replace(/_/g, ' '),
+              count: statusCounts.get(status) ?? 0,
+            }))}
+          />
+        </section>
 
-        <Surface tone="raised" padding="md" className={classes.card}>
-          <h2 className={classes.cardTitle}>Applications by status</h2>
-          <ul className={classes.statusList}>
-            {(['NEW', 'REVIEWING', 'APPROVED', 'REJECTED'] as const).map((status) => (
-              <li key={status} className={classes.statusRow}>
-                <span className={classes.statusLabel}>{status.toLowerCase()}</span>
-                <span className={classes.statusCount}>{applicationCounts.get(status) ?? 0}</span>
-              </li>
-            ))}
-          </ul>
-        </Surface>
+        <section className="border border-border bg-card p-5">
+          <h2 className="font-serif text-xl tracking-[-0.015em]">Applications by status</h2>
+          <StatusList
+            rows={(['NEW', 'REVIEWING', 'APPROVED', 'REJECTED'] as const).map((status) => ({
+              label: status.toLowerCase(),
+              count: applicationCounts.get(status) ?? 0,
+            }))}
+          />
+        </section>
       </div>
 
-      <Surface tone="raised" padding="md" className={classes.card}>
-        <h2 className={classes.cardTitle}>Most-enquired listings</h2>
+      <section className="border border-border bg-card p-5">
+        <h2 className="font-serif text-xl tracking-[-0.015em]">Most-enquired listings</h2>
         {topListings.length === 0 ? (
-          <p className={classes.empty}>No enquiries yet.</p>
+          <p className="mt-3 text-sm text-muted-foreground">No enquiries yet.</p>
         ) : (
-          <ul className={classes.statusList}>
+          <ul className="mt-4 divide-y divide-border border-t border-border">
             {topListings.map((row) => {
               const listing = listingById.get(row.listingId);
               return (
-                <li key={row.listingId} className={classes.statusRow}>
-                  <span className={classes.statusLabel}>
+                <li key={row.listingId} className="flex items-center justify-between gap-3 py-2">
+                  <span className="truncate text-sm">
                     {listing?.name ?? row.listingId}
                     {listing
                       ? ` · ${listing.primaryCategory.name}, ${listing.primaryLocation.name}`
                       : ''}
                   </span>
-                  <span className={classes.statusCount}>{row._count._all}</span>
+                  <span className="font-mono text-sm tabular-nums">{row._count._all}</span>
                 </li>
               );
             })}
           </ul>
         )}
-      </Surface>
+      </section>
     </div>
   );
 }
@@ -172,7 +170,19 @@ export default function AdminReportsPage() {
         title="Reports"
         description="The numbers an operator needs without writing SQL: demand, supply pipeline and integration health. CSV downloads cover the raw rows."
       />
-      <Suspense fallback={<TableSkeleton rows={6} columns={2} />}>
+      <Suspense
+        fallback={
+          <div className="mt-8 flex flex-col gap-4">
+            <Skeleton className="h-10 w-64 rounded-none" />
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }, (_, index) => (
+                <Skeleton key={index} className="h-24 rounded-none" />
+              ))}
+            </div>
+            <Skeleton className="h-64 w-full rounded-none" />
+          </div>
+        }
+      >
         <ReportsContent />
       </Suspense>
     </div>

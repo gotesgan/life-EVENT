@@ -1,16 +1,16 @@
 'use client';
 
-import { useMemo, useState } from 'react';
-import { Select, Textarea, TextInput } from '@mantine/core';
-import { schemaResolver, useForm, type FormErrors } from '@mantine/form';
-import { IconCircleCheck, IconSend } from '@tabler/icons-react';
-import { Button } from '@/components/ui';
-import { Surface } from '@/components/ui';
+import { useState } from 'react';
+import { CheckCircle2, Send } from 'lucide-react';
+
+import { Button } from '@/components/shadcn/button';
+import { Input } from '@/components/shadcn/input';
+import { Label } from '@/components/shadcn/label';
+import { Textarea } from '@/components/shadcn/textarea';
 import {
   createVendorApplicationSchema,
   type CreateVendorApplicationInput,
 } from '@/lib/validation/vendor-application';
-import classes from './VendorApplicationForm.module.css';
 
 export interface VendorTypeOption {
   value: string;
@@ -30,41 +30,69 @@ interface FormValues {
   companyWebsite: string;
 }
 
+function Field({
+  id,
+  label,
+  description,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  description?: string;
+  error?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+      {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
+      {error ? (
+        <p className="text-xs text-destructive" role="alert">
+          {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 /**
  * The vendor registration form.
  *
- * Three fields plus a description — the brief is explicit that this is a first
- * contact, not onboarding. The vendor type is a real catalogue category, so an
- * accepted application can be turned into a listing without re-keying it.
+ * Three fields plus a description — this is a first contact, not onboarding. The
+ * vendor type is a real catalogue category, so an accepted application can be
+ * turned into a listing without re-keying it.
  *
  * Nothing is stored until submit; on failure the server's field errors are mapped
- * back onto the input that caused them, so a corrected application does not have
- * to be re-read from the top.
+ * back onto the input that caused them.
  */
 export function VendorApplicationForm({ vendorTypes }: VendorApplicationFormProps) {
-  const [submitted, setSubmitted] = useState(false);
+  const [values, setValues] = useState<FormValues>({
+    businessName: '',
+    vendorType: '',
+    contactPhone: '',
+    description: '',
+    companyWebsite: '',
+  });
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
 
-  const validateWithSchema = useMemo(
-    () => schemaResolver(createVendorApplicationSchema, { sync: true }),
-    [],
-  );
+  const setField = <K extends keyof FormValues>(key: K, value: FormValues[K]) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setErrors((current) => {
+      if (!current[key]) return current;
+      const next = { ...current };
+      delete next[key];
+      return next;
+    });
+  };
 
-  const form = useForm<FormValues>({
-    initialValues: {
-      businessName: '',
-      vendorType: '',
-      contactPhone: '',
-      description: '',
-      companyWebsite: '',
-    },
-    validate: (values): FormErrors => validateWithSchema(values),
-  });
-
-  async function handleSubmit(values: FormValues) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
     setFormError(null);
-    setPending(true);
 
     const payload: CreateVendorApplicationInput = {
       businessName: values.businessName.trim(),
@@ -73,6 +101,18 @@ export function VendorApplicationForm({ vendorTypes }: VendorApplicationFormProp
       description: values.description.trim(),
       companyWebsite: values.companyWebsite || undefined,
     };
+
+    const parsed = createVendorApplicationSchema.safeParse(payload);
+    if (!parsed.success) {
+      const next: Record<string, string> = {};
+      for (const [field, messages] of Object.entries(parsed.error.flatten().fieldErrors)) {
+        if (messages?.[0]) next[field] = messages[0];
+      }
+      setErrors(next);
+      return;
+    }
+
+    setPending(true);
 
     let response: Response;
     try {
@@ -99,12 +139,10 @@ export function VendorApplicationForm({ vendorTypes }: VendorApplicationFormProp
       const fieldErrors = body?.error?.details?.fieldErrors as
         Record<string, string[] | undefined> | undefined;
       let mapped = 0;
-      if (fieldErrors) {
-        for (const [field, messages] of Object.entries(fieldErrors)) {
-          if (!messages?.[0] || !(field in form.values)) continue;
-          form.setFieldError(field as keyof FormValues, messages[0]);
-          mapped += 1;
-        }
+      for (const [field, messages] of Object.entries(fieldErrors ?? {})) {
+        if (!messages?.[0] || !(field in values)) continue;
+        setErrors((current) => ({ ...current, [field]: messages[0] }));
+        mapped += 1;
       }
       setFormError(
         mapped > 0
@@ -121,89 +159,115 @@ export function VendorApplicationForm({ vendorTypes }: VendorApplicationFormProp
 
   if (submitted) {
     return (
-      <Surface tone="success" padding="lg" className={classes.result}>
-        <span className={classes.resultIcon} aria-hidden>
-          <IconCircleCheck size="1.75rem" stroke={1.5} />
-        </span>
-        <h2 className={classes.resultTitle}>Application received</h2>
-        <p className={classes.resultBody}>
+      <div className="border border-emerald-200 bg-emerald-50 p-6">
+        <CheckCircle2 className="size-7 text-emerald-700" aria-hidden />
+        <h2 className="mt-3 font-serif text-2xl tracking-[-0.02em] text-emerald-950">
+          Application received
+        </h2>
+        <p className="mt-2 text-sm leading-relaxed text-emerald-900">
           Thank you — the team reviews new businesses and will call the number you gave. Nothing
           else is needed from you right now.
         </p>
-      </Surface>
+      </div>
     );
   }
 
   return (
-    <form className={classes.form} onSubmit={form.onSubmit(handleSubmit)} noValidate>
-      <TextInput
-        label="Business name"
-        placeholder="e.g. Gulmohar Banquets"
-        withAsterisk
-        autoComplete="organization"
-        {...form.getInputProps('businessName')}
-      />
+    <form className="flex flex-col gap-4" onSubmit={handleSubmit} noValidate>
+      <Field id="apply-name" label="Business name" error={errors.businessName}>
+        <Input
+          id="apply-name"
+          autoComplete="organization"
+          placeholder="e.g. Gulmohar Banquets"
+          value={values.businessName}
+          onChange={(event) => setField('businessName', event.target.value)}
+          aria-invalid={Boolean(errors.businessName)}
+        />
+      </Field>
 
-      <Select
-        label="Type of vendor"
-        placeholder="What kind of business is this?"
-        withAsterisk
-        data={vendorTypes}
-        searchable
-        nothingFoundMessage="No matching category"
-        {...form.getInputProps('vendorType')}
-      />
+      <Field id="apply-type" label="Type of vendor" error={errors.vendorType}>
+        <select
+          id="apply-type"
+          value={values.vendorType}
+          onChange={(event) => setField('vendorType', event.target.value)}
+          className="h-10 w-full border border-input bg-background px-3 text-sm outline-none focus-visible:border-foreground focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          <option value="">What kind of business is this?</option>
+          {vendorTypes.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </Field>
 
-      <TextInput
-        label="Contact number"
-        placeholder="98765 43210"
-        withAsterisk
-        type="tel"
-        autoComplete="tel"
-        leftSection={<span className={classes.prefix}>+91</span>}
-        leftSectionWidth={54}
-        {...form.getInputProps('contactPhone')}
-      />
+      <Field id="apply-phone" label="Contact number" error={errors.contactPhone}>
+        <div className="relative">
+          <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-subtle">
+            +91
+          </span>
+          <Input
+            id="apply-phone"
+            type="tel"
+            autoComplete="tel"
+            placeholder="98765 43210"
+            className="pl-12"
+            value={values.contactPhone}
+            onChange={(event) => setField('contactPhone', event.target.value)}
+            aria-invalid={Boolean(errors.contactPhone)}
+          />
+        </div>
+      </Field>
 
-      <Textarea
+      <Field
+        id="apply-description"
         label="Describe your business"
-        placeholder="What you offer, where you work, and the price band your customers usually book in."
-        withAsterisk
-        autosize
-        minRows={4}
-        maxLength={2000}
         description="Two or three sentences is enough. Include the services you are best known for."
-        {...form.getInputProps('description')}
-      />
+        error={errors.description}
+      >
+        <Textarea
+          id="apply-description"
+          rows={4}
+          maxLength={2000}
+          placeholder="What you offer, where you work, and the price band your customers usually book in."
+          value={values.description}
+          onChange={(event) => setField('description', event.target.value)}
+          aria-invalid={Boolean(errors.description)}
+        />
+      </Field>
 
       {/* Honeypot: off-screen, unlabelled, out of the tab order. */}
-      <div className={classes.honeypot} aria-hidden>
+      <div className="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden>
         <input
           type="text"
           tabIndex={-1}
           autoComplete="off"
-          {...form.getInputProps('companyWebsite')}
+          value={values.companyWebsite}
+          onChange={(event) => setField('companyWebsite', event.target.value)}
         />
       </div>
 
       {formError ? (
-        <p className={classes.error} role="alert">
+        <p
+          className="border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive"
+          role="alert"
+        >
           {formError}
         </p>
       ) : null}
 
       <Button
         type="submit"
-        size="md"
-        fullWidth
+        size="lg"
+        disabled={pending}
         data-tour="vendor-form-submit"
-        loading={pending}
-        leftSection={<IconSend size="1rem" stroke={1.6} aria-hidden />}
+        className="w-full"
       >
-        Send application
+        <Send className="size-4" aria-hidden />
+        {pending ? 'Sending…' : 'Send application'}
       </Button>
 
-      <p className={classes.footnote}>
+      <p className="text-center text-xs text-subtle">
         No fee to apply. Listing is free while the marketplace is in its launch catalogue.
       </p>
     </form>
