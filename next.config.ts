@@ -37,6 +37,10 @@ const r2PublicHost = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  experimental: {
+    agentUpgrade: 'security',
+  },
+
   // The static shell plus streamed dynamic content model. Kept on deliberately:
   // see docs/design-system.md §10.3 for what it costs and why that cost was
   // accepted.
